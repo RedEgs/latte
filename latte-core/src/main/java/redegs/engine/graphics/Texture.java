@@ -41,6 +41,12 @@ public class Texture extends Component {
         NORMALS,
         /** Final image stored sRGB-encoded; sampled without decoding so UI shows it as the window would. */
         SRGB_COLOR,
+        /** Linear HDR colour (RGBA16F): the lit scene before tone mapping. Linear filtering, clamped edges. */
+        HDR_COLOR,
+        /** Linear HDR colour without alpha (R11F_G11F_B10F, half the memory): bloom mip chain. */
+        HDR_RGB,
+        /** 8-bit colour with linear filtering and clamped edges (holds the tone-mapped, gamma-encoded image). */
+        LDR_COLOR,
     }
 
     public enum TextureType {
@@ -283,7 +289,7 @@ public class Texture extends Component {
             if (location == null && generatedKind == null && image != null)
                 o.addProperty("data", Base64.getEncoder().encodeToString(image.toBytes()));
         } catch (Exception e) {
-            System.out.println("failed to write ot img ");
+            System.err.println("(Texture) Could not embed generated image data in the save: " + e);
         }
 
         return o;
@@ -533,6 +539,20 @@ public class Texture extends Component {
                 glTexParameteri(GL_TEXTURE_2D, EXTTextureSRGBDecode.GL_TEXTURE_SRGB_DECODE_EXT, EXTTextureSRGBDecode.GL_SKIP_DECODE_EXT);
             }
         }
+        else if (this.attachment_type == AttachmentType.HDR_COLOR || this.attachment_type == AttachmentType.HDR_RGB
+                || this.attachment_type == AttachmentType.LDR_COLOR) {
+            if (this.attachment_type == AttachmentType.HDR_COLOR) {
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
+            } else if (this.attachment_type == AttachmentType.HDR_RGB) {
+                glTexImage2D(GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL30C.GL_R11F_G11F_B10F, width, height, 0, GL_RGB, GL_FLOAT, (ByteBuffer) null);
+            } else {
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
+            }
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
         else { // COLOR type
             glTexImage2D(
                     GL_TEXTURE_2D,
@@ -626,6 +646,11 @@ public class Texture extends Component {
     public String getLocation() {return location; }
 
     public Image getImage() { return image; }
+
+    /** Drops the decoded pixels if they can be re-read from the file (saves store the path, not the pixels). */
+    public void releaseImageIfReloadable() {
+        if (location != null && !location.isBlank()) image = null;
+    }
 
     public String getAssetKey() {
         if (location != null && !location.isBlank()) {

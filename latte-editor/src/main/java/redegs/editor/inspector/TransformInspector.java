@@ -11,6 +11,12 @@ public class TransformInspector extends ComponentInspector<Transform> {
 
     @Override
     protected void inspect(Transform t, EditorContext ctx) {
+        if (t.hasParent()) {
+            imgui.ImGui.textDisabled("Relative to parent: Entity " + t.parent);
+            imgui.ImGui.sameLine();
+            if (imgui.ImGui.smallButton("Unparent")) t.setParent(-1, true);
+            imgui.ImGui.setItemTooltip("Detach from the parent, keeping the world position");
+        }
         draw(t);
     }
 

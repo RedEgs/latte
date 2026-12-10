@@ -72,8 +72,7 @@ public class Collider extends Component {
         boolean any = false;
         for (Mesh mesh : model.getMeshes()) {
             for (Vertex v : mesh.getVertices()) {
-                FloatBuffer p = v.Position;
-                Vector3f q = new Vector3f(p.get(0), p.get(1), p.get(2)).add(origin);
+                Vector3f q = v.getPosition(new Vector3f()).add(origin);
                 min.min(q);
                 max.max(q);
                 any = true;

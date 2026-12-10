@@ -20,6 +20,12 @@ import java.util.List;
 public final class EditorContext {
     private final EntitySceneManager esm = EntitySceneManager.getInstance();
     private final InspectorRegistry inspectors = new InspectorRegistry();
+    private final redegs.editor.panels.ScriptEditorPanel scriptEditor = new redegs.editor.panels.ScriptEditorPanel();
+
+    /** Script tabs (open a script with scriptEditor().open(script)). */
+    public redegs.editor.panels.ScriptEditorPanel scriptEditor() {
+        return scriptEditor;
+    }
     private final EditorCamera camera;
 
     private int selectedEntity = -1;
@@ -94,9 +100,10 @@ public final class EditorContext {
         return null;
     }
 
+    /** Deletes the entity and everything parented under it. */
     public void deleteEntity(int entity) {
-        if (entity == getSelectedEntity()) clearSelection();
-        esm.deleteEntity(entity);
+        esm.deleteEntity(entity);   // takes the children with it
+        if (getSelectedEntity() != -1 && !esm.isAlive(getSelectedEntity())) clearSelection();
     }
 
     // ------------------------------------------------------------------
@@ -115,7 +122,7 @@ public final class EditorContext {
         int entity = getSelectedEntity();
         Scene scene = esm.GetScene();
         if (entity == -1 || scene == null) return false;
-        entityClipboard = Engine.getSceneLoader().entityToJson(scene, entity);
+        entityClipboard = Engine.getSceneLoader().entityEntryToJson(scene, entity);
         return true;
     }
 
@@ -133,9 +140,19 @@ public final class EditorContext {
         int entity = getSelectedEntity();
         Scene scene = esm.GetScene();
         if (entity == -1 || scene == null) return -1;
-        JsonObject json = Engine.getSceneLoader().entityToJson(scene, entity);
-        int copy = Engine.getSceneLoader().instantiateEntity(scene, json);
+        int copy = duplicateTree(scene, entity, null, 0);
         select(copy);
+        return copy;
+    }
+
+    /** Copies an entity and everything under it; the copy gets {@code newParent} (null: same parent as the original). */
+    private int duplicateTree(Scene scene, int entity, Integer newParent, int depth) {
+        List<Integer> kids = redegs.engine.graphics.Transform.childrenOf(scene, entity);
+        JsonObject json = Engine.getSceneLoader().entityEntryToJson(scene, entity);
+        int copy = Engine.getSceneLoader().instantiateEntity(scene, json);
+        redegs.engine.graphics.Transform t = esm.getComponent(copy, redegs.engine.graphics.Transform.class);
+        if (t != null && newParent != null) t.parent = newParent;
+        if (depth < 64) for (int kid : kids) duplicateTree(scene, kid, copy, depth + 1);
         return copy;
     }
 
@@ -154,6 +171,7 @@ public final class EditorContext {
         Scene scene = esm.GetScene();
         if (scene == null) return;
 
+        if (redegs.engine.engine.system.script.ScriptLog.clearOnPlay) redegs.engine.engine.system.script.ScriptLog.clear();
         playSnapshot = Engine.getSceneLoader().toJson(scene);
         playSceneName = esm.GetSceneName();
         clearSelection();

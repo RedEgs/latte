@@ -122,10 +122,17 @@ public class Billboard extends Component  {
         }
     }
 
+    /** Frees the quad's GL objects (for editor icons that are thrown away). */
+    public void destroyMesh() {
+        if (mesh != null) mesh.destroy();
+        mesh = null;
+    }
+
     @Override
     public void Draw(Shader shader) {
-        if (texture == null) return;
+        if (texture == null || mesh == null) return;
 
+        transform.model_matrix.translation(transform.getWorldPosition());
         shader.setUniformMat4("model", transform.model_matrix);
         texture.use(0, shader, "tex");
         mesh.DrawNoMaterials(shader);
@@ -143,9 +150,10 @@ public class Billboard extends Component  {
         );
     }
 
+    /** World position (through any parents). */
     @LuaExpose
     public Vector3f getPosition() {
-        return transform.position;
+        return transform.getWorldPosition();
     }
 
     public Texture getTexture() {

@@ -22,6 +22,7 @@ import java.util.List;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED;
 
+@redegs.engine.engine.system.component.UpdateOrder(100)   // after scripts and anything it follows
 @ComponentMeta(name = "Camera", category = "Camera", description = "A scene camera.")
 public class Camera extends Component {
     protected Matrix4f view;
@@ -223,9 +224,10 @@ public class Camera extends Component {
         return this.transform;
     }
 
+    /** World position. Without a parent this is the Transform's own (live) position vector. */
     @LuaExpose
     public Vector3f getPosition() {
-        return this.transform.position;
+        return transform.parent < 0 ? this.transform.position : this.transform.getWorldPosition();
     }
 
     public Matrix3f getNormalMatrix() {
@@ -246,12 +248,60 @@ public class Camera extends Component {
      * incorporate rotation/front/up vectors as well.
      */
     protected void updateViewMatrix() {
+        Vector3f eye = getPosition();
         view.identity();
-        view.translate(
-                -this.transform.position.x,
-                -this.transform.position.y,
-                -this.transform.position.z
-        );
+        view.translate(-eye.x, -eye.y, -eye.z);
+    }
+
+    /** Debug frustum lines (editor), created on first use. */
+    private transient Mesh wireframe;
+
+    public Mesh toWireframeMesh() {
+        Vector3f[] frustumCorners = frustumCorners(this, 10.0f);
+        List<Vertex> vertices = new ArrayList<>();
+
+        Vector3f zero = new Vector3f(0f, 0f, 0f);
+        Vector2f zero2 = new Vector2f(0f, 0f);
+
+        for (Vector3f corner: frustumCorners) {
+            vertices.add(Vertex.createVertex(corner, zero, zero2, zero, zero));
+        }
+
+        final int[] edgeIndices = {
+                0,1, 1,3, 3,2, 2,0,   // near rectangle
+                4,5, 5,7, 7,6, 6,4,   // far rectangle
+                0,4, 1,5, 2,6, 3,7    // sides
+        };
+
+        // One frustum mesh per camera, reused: only the corner positions are re-uploaded.
+        if (wireframe == null) {
+            IntBuffer indices = BufferUtils.createIntBuffer(edgeIndices.length);
+            for (int i : edgeIndices) indices.put(i);
+            indices.flip();
+            wireframe = new Mesh(vertices, indices, new ArrayList<>());
+        } else {
+            wireframe.updateVertices(vertices);
+        }
+        return wireframe;
+
+
+    }
+
+    public static Vector3f[] frustumCorners(Camera cam, float displayFar) {
+        Matrix4f invViewProj = new Matrix4f(cam.getProjection()).mul(cam.getView()).invert();
+        Vector3f[] c = new Vector3f[8];
+        for (int i = 0; i < 8; i++) {
+            c[i] = invViewProj.transformProject(new Vector3f(
+                    (i & 1) == 0 ? -1 : 1,
+                    (i & 2) == 0 ? -1 : 1,
+                    (i & 4) == 0 ? -1 : 1));
+        }
+        // Your far plane is at 1000, which would draw lines across the whole map. Pull the far
+        // corners back along their edges to a readable distance.
+        float near = 0.1f, far = 1000f;   // what Camera.setFov uses
+        float t = (displayFar - near) / (far - near);
+        for (int i = 0; i < 4; i++) c[i + 4] = new Vector3f(c[i]).lerp(c[i + 4], t);
+        return c;
     }
 
     public Mesh toWireframeMesh() {

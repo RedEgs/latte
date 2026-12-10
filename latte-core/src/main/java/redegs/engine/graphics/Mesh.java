@@ -1,6 +1,8 @@
 package redegs.engine.graphics;
 
+import org.joml.Vector3f;
 import org.lwjgl.BufferUtils;
+import redegs.engine.engine.components.BoundingBox;
 import redegs.engine.graphics.buffers.ElementBuffer;
 import redegs.engine.graphics.buffers.VertexBuffer;
 
@@ -20,6 +22,10 @@ public class Mesh {
     protected transient VertexArray vao;
     protected transient VertexBuffer vbo;
     protected transient ElementBuffer ebo;
+
+    /** Local-space bounds of the vertices (for frustum culling). */
+    protected final Vector3f boundsMin = new Vector3f();
+    protected final Vector3f boundsMax = new Vector3f();
 
     /** The live material list (editing it changes what this mesh renders with). */
     public List<Material> getMaterials() {
@@ -61,15 +67,38 @@ public class Mesh {
         vbo.setLayout(3, 3, GL_FLOAT, false, stride, 32);  // tangent
         vbo.setLayout(4, 3, GL_FLOAT, false, stride, 44);  // bitangent
         vao.unbind();
+
+        computeBounds();
+    }
+
+    /**
+     * Recomputes the local-space bounds from the vertices. (Not via BoundingBox: its two-argument
+     * constructor creates a scene entity, which would add one per mesh.)
+     */
+    protected void computeBounds() {
+        boundsMin.set(Float.MAX_VALUE);
+        boundsMax.set(-Float.MAX_VALUE);
+        for (Vertex v : vertices) {
+            float x = v.x(), y = v.y(), z = v.z();
+            boundsMin.set(Math.min(boundsMin.x, x), Math.min(boundsMin.y, y), Math.min(boundsMin.z, z));
+            boundsMax.set(Math.max(boundsMax.x, x), Math.max(boundsMax.y, y), Math.max(boundsMax.z, z));
+        }
+        if (vertices.isEmpty()) { boundsMin.set(0); boundsMax.set(0); }
+    }
+
+    public Vector3f getBoundsMin() {
+        return boundsMin;
+    }
+
+    public Vector3f getBoundsMax() {
+        return boundsMax;
     }
 
 
     private int findVertexIndex(List<Vertex> vertices, Vertex target) {
         for (int i = 0; i < vertices.size(); i++) {
             Vertex v = vertices.get(i);
-            if (v.Position.equals(target.Position) &&
-                    v.Normal.equals(target.Normal) &&
-                    v.UV.equals(target.UV)) {
+            if (java.util.Arrays.equals(v.data, 0, 8, target.data, 0, 8)) {   // position, normal, uv
                 return i;
             }
         }
@@ -92,6 +121,27 @@ public class Mesh {
         vao.bind();
         glDrawElements(GL_TRIANGLES, indices.capacity(), GL_UNSIGNED_INT, 0);
         vao.unbind();
+    }
+
+    /**
+     * Replaces the vertex data in the existing GPU buffer (same layout, same index buffer), so meshes
+     * whose shape changes every frame (debug wireframes) don't create new GL objects.
+     */
+    public void updateVertices(List<Vertex> vertices) {
+        this.vertices = vertices;
+        vbo.setBufferData(vertices);
+        vbo.unbind();
+        computeBounds();
+    }
+
+    /** Frees the mesh's GL objects (VAO, vertex and index buffers). The mesh must not be drawn afterwards. */
+    public void destroy() {
+        if (vao != null) vao.destroy();
+        if (vbo != null) vbo.destroy();
+        if (ebo != null) ebo.destroy();
+        vao = null;
+        vbo = null;
+        ebo = null;
     }
 
     public void DrawLines(Shader shader) {

@@ -79,10 +79,8 @@ public final class ComponentBootstrapper {
     private static void consider(String className, InputStream bytecode, ClassLoader classLoader) throws IOException {
         if (!new String(bytecode.readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1).contains("ComponentMeta")) return;
         try {
-            Class<?> c = Class.forName(className, true, classLoader);
-            if (c.isAnnotationPresent(ComponentMeta.class)) {
-                System.out.println("ComponentBootstrapper: registered " + className);
-            }
+            // Loading the class runs its static block, which registers the component.
+            Class.forName(className, true, classLoader);
         } catch (Exception | LinkageError e) {
             // skip anything that fails to load; other classes may have unsatisfied dependencies
         }

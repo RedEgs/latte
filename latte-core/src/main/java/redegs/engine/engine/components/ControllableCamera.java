@@ -229,10 +229,11 @@ public class ControllableCamera extends Camera {
         // Re-derive the look direction from the Transform every frame, so rotations set from
         // scripts or the inspector take effect (not only mouse movement).
         updateVectors();
-        Vector3f center = new Vector3f(transform.position).add(front);
+        Vector3f eye = getPosition();   // world position, through any parents
+        Vector3f center = new Vector3f(eye).add(front);
 
         view.identity();
-        view.lookAt(transform.position, center, up);
+        view.lookAt(eye, center, up);
     }
 
     // Getter/setter for mouse sensitivity

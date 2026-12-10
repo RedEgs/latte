@@ -34,15 +34,17 @@ public class LightSource extends Component {
         this.intensity = intensity;
 
         if (entityHas(Transform.class)) {
+            // Added to an entity that is already placed: the light goes where the entity is
+            // (it used to move the entity to the light's default position, the origin).
             this.transform = entityGet(Transform.class);
             _ownsTransform = false;
-
+            this.position.set(transform.getWorldPosition());
         } else {
             this.transform = new Transform(entity);
             EntitySceneManager.getInstance().addComponent(entity, this.transform);
             _ownsTransform = true;
+            this.transform.position.set(position);
         }
-        this.transform.position.set(position);
     }
 
     @Override
@@ -113,6 +115,6 @@ public class LightSource extends Component {
             this._ownsTransform = false;
         }
 
-        position.set(transform.position);
+        position.set(transform.getWorldPosition());
     }
 }

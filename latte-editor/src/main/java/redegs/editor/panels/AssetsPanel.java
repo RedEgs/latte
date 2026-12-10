@@ -18,9 +18,17 @@ import java.util.List;
 public class AssetsPanel {
     private Material selectedMaterial;
     private Texture selectedTexture;
+    private int dockId;
+
+    /** Dock node the Assets window is in (new bottom panels join it). */
+    public int getDockId() {
+        return dockId;
+    }
 
     public void draw(EditorContext ctx) {
-        if (!ImGui.begin("Assets")) {
+        boolean open = ImGui.begin("Assets");
+        dockId = ImGui.getWindowDockID();
+        if (!open) {
             ImGui.end();
             return;
         }

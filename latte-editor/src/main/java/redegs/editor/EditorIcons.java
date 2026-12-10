@@ -26,22 +26,22 @@ final class EditorIcons {
         EntitySceneManager esm = ctx.esm();
         Set<PointLightSource> present = Collections.newSetFromMap(new IdentityHashMap<>());
 
-        for (int e = 0; e < esm.getEntities(); e++) {
-            PointLightSource light = esm.getComponent(e, PointLightSource.class);
-            if (light == null) continue;
+        for (PointLightSource light : esm.getAll(PointLightSource.class)) {   // area lights too
+            if (!esm.isAlive(light.getEntity())) continue;
             present.add(light);
             Billboard icon = lightIcons.computeIfAbsent(light, l -> {
                 Billboard b = Billboard.editorIcon(lightTexture());
                 drawList.add(b);
                 return b;
             });
-            icon.setPosition(light.getTransform().position);
+            icon.setPosition(light.getTransform().getWorldPosition());
         }
 
         // Lights that are gone (deleted, or replaced when a scene is loaded or restored).
         lightIcons.entrySet().removeIf(entry -> {
             if (present.contains(entry.getKey())) return false;
             drawList.remove(entry.getValue());
+            entry.getValue().destroyMesh();
             return true;
         });
     }

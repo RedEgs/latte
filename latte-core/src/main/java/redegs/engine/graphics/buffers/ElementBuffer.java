@@ -20,5 +20,11 @@ public class ElementBuffer {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, id);
     }
 
+    /** Frees the GL buffer. It must not be used afterwards. */
+    public void destroy() {
+        if (id != 0) glDeleteBuffers(id);
+        id = 0;
+    }
+
 
 }

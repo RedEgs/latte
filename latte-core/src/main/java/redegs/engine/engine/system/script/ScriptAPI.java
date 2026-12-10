@@ -12,6 +12,7 @@ import org.luaj.vm2.lib.VarArgFunction;
 import org.luaj.vm2.lib.ZeroArgFunction;
 import redegs.Engine;
 import redegs.engine.engine.system.EntitySceneManager;
+import redegs.engine.engine.system.scene.EntityInfo;
 import redegs.engine.engine.system.component.Component;
 import redegs.engine.engine.system.component.ComponentMeta;
 import redegs.engine.engine.system.component.ComponentRegistry;
@@ -39,6 +40,11 @@ import java.util.regex.Pattern;
  *   self.components.Transform        -- live lookup by name (class name, getName() or @ComponentMeta name)
  *   self:getComponent("Transform")   -- same as above
  *   self:hasComponent / addComponent / removeComponent / getComponents / destroy
+ *   self:getName() / setName(n)      -- nil if unnamed
+ *   self:isActive() / setActive(b)   -- switched off: no updates, not drawn, no physics
+ *   self:isAlive()                   -- false once destroyed (destroy is applied at the end of the frame)
+ *   self:hasTag(t) / addTag(t) / removeTag(t) / getTags()
+ *   esm.findByName(n) -> entity or nil, esm.findAllByTag(t) -> list
  * </pre>
  * One table per entity id and one wrapper per component are cached, so {@code a == b} works and
  * looking components up every frame doesn't allocate a new wrapper each time.
@@ -56,8 +62,28 @@ public class ScriptAPI {
     }
 
     public static void setupAPI(Globals globals, int entity) {
-        LuaTable entityTable = entityTable(entity);
+        install(globals, entityTable(entity), null, entity);
+    }
 
+    /** As above; print/warn report the script and line they were called from to the ScriptLog (Console). */
+    public static void setupAPI(Globals globals, int entity, Script owner) {
+        install(globals, entityTable(entity), owner, entity);
+    }
+
+    /**
+     * A full script environment (standard library + engine API) whose {@code self} is a stand-in, not
+     * any real entity. For tools that need to know what exists (the script checker); not for running code.
+     */
+    public static Globals sampleEnvironment() {
+        Globals globals = org.luaj.vm2.lib.jse.JsePlatform.standardGlobals();
+        install(globals, createEntityTable(-1), null, -1);
+        return globals;
+    }
+
+    /** Names of the functions a script defines that the engine calls. */
+    public static final List<String> CALLBACKS = List.of("OnStart", "OnUpdate", "OnFixedUpdate");
+
+    private static void install(Globals globals, LuaTable entityTable, Script owner, int entity) {
         globals.set("self", entityTable);
         globals.set("entity", entityTable);
         LuaTable esm = createEsmTable();
@@ -67,14 +93,14 @@ public class ScriptAPI {
         globals.set("print", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
-                System.out.println(joinArgs(args));
+                logFrom(globals, owner, entity, ScriptLog.Level.INFO, joinArgs(args));
                 return LuaValue.NIL;
             }
         });
         globals.set("warn", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
-                System.err.println("[Lua warning] " + joinArgs(args));
+                logFrom(globals, owner, entity, ScriptLog.Level.WARNING, joinArgs(args));
                 return LuaValue.NIL;
             }
         });
@@ -231,6 +257,82 @@ public class ScriptAPI {
                 return LuaValue.NIL;
             }
         });
+        entityTable.set("isAlive", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(EntitySceneManager.getInstance().isAlive(entity));
+            }
+        });
+        entityTable.set("getName", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                EntityInfo info = EntitySceneManager.getInstance().getEntityInfo(entity);
+                return info == null || info.getName() == null ? LuaValue.NIL : LuaValue.valueOf(info.getName());
+            }
+        });
+        entityTable.set("setName", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                LuaValue v = args.arg(1).eq_b(entityTable) ? args.arg(2) : args.arg(1);
+                requireInfo(entity).setName(v.isnil() ? null : v.tojstring());
+                return entityTable;
+            }
+        });
+        entityTable.set("isActive", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                EntityInfo info = EntitySceneManager.getInstance().getEntityInfo(entity);
+                return LuaValue.valueOf(info != null && info.isActive());
+            }
+        });
+        entityTable.set("isActiveInHierarchy", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(EntitySceneManager.getInstance().isAlive(entity)
+                        && EntitySceneManager.getInstance().isActiveInHierarchy(entity));
+            }
+        });
+        entityTable.set("setActive", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                LuaValue v = args.arg(1).eq_b(entityTable) ? args.arg(2) : args.arg(1);
+                requireInfo(entity).setActive(v.toboolean());
+                return entityTable;
+            }
+        });
+        entityTable.set("hasTag", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                EntityInfo info = EntitySceneManager.getInstance().getEntityInfo(entity);
+                return LuaValue.valueOf(info != null && info.hasTag(stringArg(args, entityTable)));
+            }
+        });
+        entityTable.set("addTag", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                requireInfo(entity).addTag(stringArg(args, entityTable));
+                return entityTable;
+            }
+        });
+        entityTable.set("removeTag", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                requireInfo(entity).removeTag(stringArg(args, entityTable));
+                return entityTable;
+            }
+        });
+        entityTable.set("getTags", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                LuaTable list = new LuaTable();
+                EntityInfo info = EntitySceneManager.getInstance().getEntityInfo(entity);
+                if (info != null) {
+                    int i = 1;
+                    for (String t : info.getTags()) list.set(i++, LuaValue.valueOf(t));
+                }
+                return list;
+            }
+        });
         // Kept for older scripts: self.components is always live now, so there's nothing to refresh.
         entityTable.set("refresh", new VarArgFunction() {
             @Override
@@ -253,7 +355,10 @@ public class ScriptAPI {
         meta.set(LuaValue.TOSTRING, new OneArgFunction() {
             @Override
             public LuaValue call(LuaValue table) {
-                return LuaValue.valueOf("Entity(" + entity + ")");
+                EntityInfo info = EntitySceneManager.getInstance().getEntityInfo(entity);
+                String name = info == null || info.getName() == null ? "" : " '" + info.getName() + "'";
+                boolean alive = EntitySceneManager.getInstance().isAlive(entity);
+                return LuaValue.valueOf("Entity(" + entity + name + (alive ? "" : ", destroyed") + ")");
             }
         });
         entityTable.setmetatable(meta);
@@ -287,7 +392,24 @@ public class ScriptAPI {
         return list;
     }
 
+    private static LuaTable entityList(List<Integer> ids) {
+        LuaTable list = new LuaTable();
+        int index = 1;
+        for (int id : ids) list.set(index++, entityTable(id));
+        return list;
+    }
+
+    private static EntityInfo requireInfo(int entity) {
+        EntitySceneManager esm = EntitySceneManager.getInstance();
+        EntityInfo info = esm.getEntityInfo(entity);
+        if (info == null || !esm.isAlive(entity)) throw new LuaError("Entity " + entity + " has been destroyed");
+        return info;
+    }
+
     private static LuaValue addComponent(int entity, String name) {
+        if (!EntitySceneManager.getInstance().isAlive(entity)) {
+            throw new LuaError("Can't add " + name + " to entity " + entity + ": it has been destroyed");
+        }
         ComponentRegistry.Entry entry = findComponentEntry(name);
         if (entry == null) {
             throw new LuaError("Unknown component type '" + name + "'. See esm.componentTypes().");
@@ -338,14 +460,14 @@ public class ScriptAPI {
         esmTable.set("entityCount", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
-                return LuaValue.valueOf(EntitySceneManager.getInstance().getEntities());
+                return LuaValue.valueOf(EntitySceneManager.getInstance().entityIds().size());
             }
         });
         esmTable.set("getEntity", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
                 int id = entityArg(args, esmTable, 0);
-                if (id < 0 || id >= EntitySceneManager.getInstance().getEntities()) {
+                if (!EntitySceneManager.getInstance().isAlive(id)) {
                     return LuaValue.NIL;
                 }
                 return entityTable(id);
@@ -354,16 +476,20 @@ public class ScriptAPI {
         esmTable.set("getEntities", new VarArgFunction() {
             @Override
             public Varargs invoke(Varargs args) {
-                // Entities that currently have at least one component (deleted entities have none).
-                EntitySceneManager esm = EntitySceneManager.getInstance();
-                LuaTable list = new LuaTable();
-                int index = 1;
-                for (int id = 0; id < esm.getEntities(); id++) {
-                    if (!esm.getComponents(id).isEmpty()) {
-                        list.set(index++, entityTable(id));
-                    }
-                }
-                return list;
+                return entityList(EntitySceneManager.getInstance().entityIds());
+            }
+        });
+        esmTable.set("findByName", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int id = EntitySceneManager.getInstance().findByName(stringArg(args, esmTable));
+                return id < 0 ? LuaValue.NIL : entityTable(id);
+            }
+        });
+        esmTable.set("findAllByTag", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return entityList(EntitySceneManager.getInstance().findAllByTag(stringArg(args, esmTable)));
             }
         });
         esmTable.set("getComponents", new VarArgFunction() {
@@ -461,7 +587,7 @@ public class ScriptAPI {
     }
 
     /** @LuaExpose methods of a class grouped by name (overloads are picked by argument count). */
-    private static Map<String, List<Method>> exposedMethods(Class<?> type) {
+    public static Map<String, List<Method>> exposedMethods(Class<?> type) {
         return EXPOSED_METHODS.computeIfAbsent(type, t -> {
             Map<String, List<Method>> byName = new LinkedHashMap<>();
             for (Method method : t.getMethods()) {
@@ -631,6 +757,13 @@ public class ScriptAPI {
         if (v.isnil() && !type.isPrimitive()) return null;
 
         throw new LuaError("Unsupported argument type " + type.getSimpleName() + " (got " + v.typename() + ")");
+    }
+
+    private static void logFrom(Globals globals, Script owner, int entity, ScriptLog.Level level, String text) {
+        int line = globals.debuglib instanceof LuaLineHook hook ? hook.currentLine() : -1;
+        String file = owner == null ? null : owner.getLocation();
+        String chunk = owner == null ? null : owner.getChunkName();
+        ScriptLog.log(level, text, null, file, chunk, line, entity);
     }
 
     public static Integer getErrorLine(LuaError e) {

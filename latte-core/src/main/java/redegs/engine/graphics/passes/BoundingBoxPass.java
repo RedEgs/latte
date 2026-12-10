@@ -30,6 +30,8 @@ public class BoundingBoxPass extends RenderPass {
         name = "BoundingBoxPass";
     }
 
+    private static final Matrix4f IDENTITY = new Matrix4f();
+
     @Override
     public void Execute(RenderContext render_context) {
         super.Execute(render_context);
@@ -58,6 +60,31 @@ public class BoundingBoxPass extends RenderPass {
             } else {
                 shader.setUniformMat4("model",  render_context.selected_camera.getTransform().model_matrix);
             }
+            shader.setUniform3f("col", new Vector3f(1, 1, 1));
+
+            Mesh mesh = render_context.selected_camera.toWireframeMesh();
+            mesh.DrawLines(shader);
+
+
+        }
+
+
+        // Area light shapes, in the editor only (the light itself is invisible).
+        if (!redegs.Engine.isPlaying()) {
+            shader.setUniformMat4("model", IDENTITY);
+            for (var light : render_context.lights) {
+                if (!(light instanceof redegs.engine.graphics.lights.AreaLightSource area)) continue;
+                Vector3f c = new Vector3f(area.color);
+                float max = Math.max(c.x, Math.max(c.y, c.z));
+                if (max > 0) c.div(max);
+                shader.setUniform3f("col", c.lerp(new Vector3f(1), 0.3f));
+                area.toWireframeMesh().DrawLines(shader);
+            }
+        }
+
+        if (render_context.selected_camera != null) {
+            // The frustum corners are already in world space (inverse view-projection), so no model transform.
+            shader.setUniformMat4("model", IDENTITY);
             shader.setUniform3f("col", new Vector3f(1, 1, 1));
 
             Mesh mesh = render_context.selected_camera.toWireframeMesh();

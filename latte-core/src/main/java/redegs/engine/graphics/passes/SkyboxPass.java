@@ -36,6 +36,9 @@ public class SkyboxPass extends RenderPass {
         glActiveTexture(GL_TEXTURE0);
         render_context.skybox.bind();
         shader.setUniform1i("skybox", 0);
+        float turn = (float) Math.toRadians(render_context.skybox.rotation);
+        shader.setUniform2f("skyRotation", (float) Math.cos(turn), (float) Math.sin(turn));
+        shader.setUniform1f("intensity", render_context.skybox.intensity);
         shader.setUniformMat4("proj", render_context.camera.getProjection());
         shader.setUniformMat4("view", render_context.camera.getStaticViewMatrix());
         cube.Draw(shader);

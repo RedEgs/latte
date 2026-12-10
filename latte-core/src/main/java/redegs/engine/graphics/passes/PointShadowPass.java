@@ -2,10 +2,12 @@ package redegs.engine.graphics.passes;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import redegs.engine.graphics.Mesh;
 import redegs.engine.graphics.Model;
 import redegs.engine.graphics.Shader;
 import redegs.engine.graphics.buffers.PointShadowMaps;
 import redegs.engine.graphics.lights.PointLightSource;
+import redegs.engine.graphics.system.render.Culling;
 import redegs.engine.graphics.system.render.RenderContext;
 import redegs.engine.graphics.system.render.RenderPass;
 
@@ -73,10 +75,18 @@ public class PointShadowPass extends RenderPass {
         name = "PointShadowPass";
     }
 
+    /** A mesh within a light's range, with its world-space box. */
+    private record Caster(Model model, Mesh mesh, Vector3f min, Vector3f max) {}
+
+    private final List<Caster> inRange = new java.util.ArrayList<>();
+    private final Culling culling = new Culling();
+    private final org.joml.FrustumIntersection faceFrustum = new org.joml.FrustumIntersection();
+
     @Override
     public void Execute(RenderContext ctx) {
         super.Execute(ctx);
         ctx.pointShadowLights.clear();
+        ctx.pointShadowDrawn = ctx.pointShadowTotal = 0;
         if (!ctx.pointShadowsEnabled || ctx.pointShadows == null || ctx.camera == null) return;
 
         List<PointLightSource> casters = pickCasters(ctx);
@@ -92,12 +102,23 @@ public class PointShadowPass extends RenderPass {
         for (int i = 0; i < casters.size(); i++) {
             PointLightSource light = casters.get(i);
             Vector3f pos = light.position;
-            float far = Math.max(light.radius, 0.1f);
+            float far = Math.max(light.reach(), 0.1f);   // area lights: range + the shape's size
             float near = Math.min(0.05f, far * 0.5f);
             proj.setPerspective((float) Math.toRadians(90.0), 1f, near, far);
 
             shader.setUniform3f("lightPos", pos);
             shader.setUniform1f("farPlane", far);
+
+            // Meshes in reach of this light, with their world boxes (tested again per cube face below).
+            inRange.clear();
+            for (Model model : ctx.models) {
+                Matrix4f m = model.getModelMatrix();   // updated by the geometry pass this frame
+                for (Mesh mesh : model.getMeshes()) {
+                    culling.worldBox(mesh, m);
+                    if (ctx.frustumCulling && !Culling.boxTouchesSphere(culling.min(), culling.max(), pos, far)) continue;
+                    inRange.add(new Caster(model, mesh, new Vector3f(culling.min()), new Vector3f(culling.max())));
+                }
+            }
 
             for (int face = 0; face < 6; face++) {
                 maps.bindFace(i, face);
@@ -106,9 +127,18 @@ public class PointShadowPass extends RenderPass {
                 pos.add(FACE_DIR[face], target);
                 proj.lookAt(pos, target, FACE_UP[face], viewProj);
                 shader.setUniformMat4("lightViewProj", viewProj);
+                faceFrustum.set(viewProj);
 
-                for (Model model : ctx.models) {
-                    model.DrawNoMaterials(shader);
+                Model current = null;
+                for (Caster c : inRange) {
+                    ctx.pointShadowTotal++;
+                    if (ctx.frustumCulling && !faceFrustum.testAab(c.min, c.max)) continue;
+                    if (c.model != current) {
+                        current = c.model;
+                        shader.setUniformMat4("model", current.getModelMatrix());
+                    }
+                    c.mesh.DrawNoMaterials(shader);
+                    ctx.pointShadowDrawn++;
                 }
             }
             ctx.pointShadowLights.add(light);
@@ -124,9 +154,9 @@ public class PointShadowPass extends RenderPass {
 
         List<PointLightSource> casters = new ArrayList<>();
         for (PointLightSource l : ctx.lights) {
-            if (l.castShadows && l.radius > 0 && l.intensity > 0) casters.add(l);
+            if (l.castShadows && l.reach() > 0 && l.intensity > 0) casters.add(l);
         }
-        casters.sort(Comparator.comparingDouble(l -> l.position.distance(cameraPos) - l.radius));
+        casters.sort(Comparator.comparingDouble(l -> l.position.distance(cameraPos) - l.reach()));
         return casters.size() > PointShadowMaps.MAX_SHADOWS
                 ? new ArrayList<>(casters.subList(0, PointShadowMaps.MAX_SHADOWS))
                 : casters;

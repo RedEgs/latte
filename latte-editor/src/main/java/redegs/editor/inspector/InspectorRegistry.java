@@ -20,6 +20,7 @@ public final class InspectorRegistry {
         register(new ControllableCameraInspector());
         register(new LightSourceInspector());
         register(new PointLightInspector());
+        register(new AreaLightInspector());
         register(new DirectionalLightInspector());
         register(new ModelInspector());
         register(new BillboardInspector());

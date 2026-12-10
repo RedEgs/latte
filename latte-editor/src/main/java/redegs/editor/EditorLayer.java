@@ -35,6 +35,7 @@ public class EditorLayer implements EngineLayer {
     private final AssetsPanel assets = new AssetsPanel();
     private final ViewportPanel viewport = new ViewportPanel();
     private final PerformancePanel performance = new PerformancePanel();
+    private final redegs.editor.panels.ConsolePanel console = new redegs.editor.panels.ConsolePanel();
 
     /** Project folder or scene file to open at startup (may be null). */
     private final String initialTarget;
@@ -84,6 +85,8 @@ public class EditorLayer implements EngineLayer {
         inspector.draw(ctx);
         assets.draw(ctx);
         performance.draw();
+        console.draw(ctx, assets.getDockId());
+        ctx.scriptEditor().draw(ctx, viewport.getDockId());
 
         shortcuts();
 
@@ -142,6 +145,7 @@ public class EditorLayer implements EngineLayer {
         imgui.internal.ImGui.dockBuilderDockWindow("###Viewport", top.get());
         imgui.internal.ImGui.dockBuilderDockWindow("Assets", bottom.get());
         imgui.internal.ImGui.dockBuilderDockWindow("Performance", bottom.get());
+        imgui.internal.ImGui.dockBuilderDockWindow("###Console", bottom.get());
         imgui.internal.ImGui.dockBuilderFinish(dock);
     }
 
@@ -185,20 +189,118 @@ public class EditorLayer implements EngineLayer {
         if (ImGui.beginMenu("View")) {
             boolean debug = ctx.renderer().getDebugRendering();
             if (ImGui.menuItem("Debug rendering", "F1", debug)) ctx.renderer().toggleDebugRendering();
+            if (ImGui.beginMenu("HDR & bloom")) {
+                var hdr = Engine.getRenderer().getRenderContext();
+                ImGui.textDisabled("Tone mapping");
+                for (var t : redegs.engine.graphics.system.render.RenderContext.Tonemapper.values()) {
+                    String label = switch (t) { case NONE -> "None (clip at white)"; case REINHARD -> "Reinhard"; case ACES -> "ACES filmic"; };
+                    if (ImGui.menuItem(label, "", hdr.tonemapper == t)) hdr.tonemapper = t;
+                }
+                float[] v = {hdr.exposureEV};
+                if (ImGui.sliderFloat("Exposure (EV)", v, -5f, 5f, "%.2f")) hdr.exposureEV = v[0];
+                ImGui.setItemTooltip("+1 doubles the brightness, -1 halves it. With auto exposure: a correction on top.");
+                if (ImGui.menuItem("Auto exposure", "", hdr.autoExposure)) hdr.autoExposure = !hdr.autoExposure;
+                if (hdr.autoExposure) {
+                    float[] range = {hdr.autoExposureMinEV, hdr.autoExposureMaxEV};
+                    if (ImGui.sliderFloat2("Range (EV)", range, -10f, 10f, "%.1f")) { hdr.autoExposureMinEV = range[0]; hdr.autoExposureMaxEV = range[1]; }
+                    ImGui.setItemTooltip("How far auto exposure may brighten dark scenes (max) or darken bright ones (min).");
+                    v[0] = hdr.autoExposureSpeed;
+                    if (ImGui.sliderFloat("Adapt speed", v, 0.1f, 10f, "%.1f")) hdr.autoExposureSpeed = v[0];
+                }
+                ImGui.separator();
+                if (ImGui.menuItem("Bloom", "", hdr.bloomEnabled)) hdr.bloomEnabled = !hdr.bloomEnabled;
+                v[0] = hdr.bloomIntensity;
+                if (ImGui.sliderFloat("Bloom intensity", v, 0f, 3f, "%.2f")) hdr.bloomIntensity = v[0];
+                v[0] = hdr.bloomThreshold;
+                if (ImGui.sliderFloat("Bloom threshold", v, 0f, 5f, "%.2f")) hdr.bloomThreshold = v[0];
+                ImGui.setItemTooltip("Brightness where glow starts. 1.0 = brighter than white before exposure; 0 = everything glows a little.");
+                v[0] = hdr.bloomKnee;
+                if (ImGui.sliderFloat("Bloom softness", v, 0f, 1f, "%.2f")) hdr.bloomKnee = v[0];
+                ImGui.setItemTooltip("How gradually glow fades in below the threshold.");
+                v[0] = hdr.bloomRadius;
+                if (ImGui.sliderFloat("Bloom radius", v, 0.25f, 3f, "%.2f")) hdr.bloomRadius = v[0];
+                ImGui.endMenu();
+            }
+            if (ImGui.beginMenu("Anti-aliasing")) {
+                var aa = Engine.getRenderer().getRenderContext();
+                if (ImGui.menuItem("Off", "", !aa.fxaaEnabled)) aa.fxaaEnabled = false;
+                if (ImGui.menuItem("FXAA", "", aa.fxaaEnabled)) aa.fxaaEnabled = true;
+                ImGui.separator();
+                if (ImGui.menuItem("Show smoothed pixels", "", aa.fxaaDebugView)) aa.fxaaDebugView = !aa.fxaaDebugView;
+                float[] v = {aa.fxaaEdgeThreshold};
+                if (ImGui.sliderFloat("Edge threshold", v, 0.03f, 0.35f, "%.3f")) aa.fxaaEdgeThreshold = v[0];
+                ImGui.setItemTooltip("Contrast an edge needs, relative to its brightest neighbour. Lower smooths more edges.");
+                v[0] = aa.fxaaEdgeThresholdMin;
+                if (ImGui.sliderFloat("Dark threshold", v, 0.0f, 0.1f, "%.4f")) aa.fxaaEdgeThresholdMin = v[0];
+                ImGui.setItemTooltip("Contrast an edge needs in dark areas.");
+                v[0] = aa.fxaaSubpixel;
+                if (ImGui.sliderFloat("Subpixel", v, 0f, 1f, "%.2f")) aa.fxaaSubpixel = v[0];
+                ImGui.setItemTooltip("Smoothing of single-pixel details. Lower keeps textures sharper.");
+                ImGui.endMenu();
+            }
+            if (ImGui.beginMenu("Frustum culling")) {
+                var cull = Engine.getRenderer().getRenderContext();
+                if (ImGui.menuItem("Enabled", "", cull.frustumCulling)) cull.frustumCulling = !cull.frustumCulling;
+                if (ImGui.menuItem("Freeze (fly out to see what is culled)", "", cull.freezeCulling)) cull.freezeCulling = !cull.freezeCulling;
+                ImGui.endMenu();
+            }
             if (ImGui.beginMenu("Normal maps")) {
                 var rc = ctx.renderer().getRenderContext();
                 if (ImGui.menuItem("Enabled", "", rc.normalMapsEnabled)) rc.normalMapsEnabled = !rc.normalMapsEnabled;
                 if (ImGui.menuItem("Show normal buffer", "", rc.normalDebugView)) rc.normalDebugView = !rc.normalDebugView;
                 ImGui.endMenu();
             }
+            if (ImGui.beginMenu("Sun shadows")) {
+                var rc = Engine.getRenderer().getRenderContext();
+                if (ImGui.menuItem("Enabled", "", rc.sunShadowsEnabled)) rc.sunShadowsEnabled = !rc.sunShadowsEnabled;
+                if (ImGui.menuItem("Show cascades", "", rc.sunShadowDebugCascades)) rc.sunShadowDebugCascades = !rc.sunShadowDebugCascades;
+                int[] cascades = {rc.sunShadowCascades};
+                if (ImGui.sliderInt("Cascades", cascades, 1, 4)) rc.sunShadowCascades = cascades[0];
+                int[] sizes = {1024, 2048, 4096};
+                for (int size : sizes) {
+                    if (ImGui.menuItem("Resolution " + size, "", rc.sunShadowResolution == size)) rc.sunShadowResolution = size;
+                }
+                float[] dist = {rc.sunShadowDistance};
+                if (ImGui.sliderFloat("Distance", dist, 10f, 500f, "%.0f m", imgui.flag.ImGuiSliderFlags.Logarithmic)) rc.sunShadowDistance = dist[0];
+                float[] soft = {rc.sunShadowSoftness};
+                if (ImGui.sliderFloat("Softness", soft, 0.5f, 3f, "%.1f texels")) rc.sunShadowSoftness = soft[0];
+                float[] lambda = {rc.sunShadowSplitLambda};
+                if (ImGui.sliderFloat("Split (even..log)", lambda, 0f, 1f)) rc.sunShadowSplitLambda = lambda[0];
+                ImGui.endMenu();
+            }
+            if (ImGui.beginMenu("Sky lighting (IBL)")) {
+                var rc = Engine.getRenderer().getRenderContext();
+                if (ImGui.menuItem("Enabled", "", rc.iblEnabled)) rc.iblEnabled = !rc.iblEnabled;
+                ImGui.textDisabled("Lights the scene from the skybox. Replaces the sun's ambient colour.");
+                float[] d = {rc.iblDiffuse};
+                if (ImGui.sliderFloat("Diffuse", d, 0f, 4f)) rc.iblDiffuse = d[0];
+                float[] s = {rc.iblSpecular};
+                if (ImGui.sliderFloat("Reflections", s, 0f, 4f)) rc.iblSpecular = s[0];
+                ImGui.endMenu();
+            }
             if (ImGui.beginMenu("Ambient occlusion")) {
                 var rc = ctx.renderer().getRenderContext();
-                if (ImGui.menuItem("Enabled", "", rc.ssaoEnabled)) rc.ssaoEnabled = !rc.ssaoEnabled;
-                if (ImGui.menuItem("Show AO buffer", "", rc.ssaoDebugView)) rc.ssaoDebugView = !rc.ssaoDebugView;
-                float[] radius = {rc.ssaoRadius};
-                if (ImGui.sliderFloat("Radius", radius, 0.05f, 5f)) rc.ssaoRadius = radius[0];
-                float[] bias = {rc.ssaoBias};
-                if (ImGui.sliderFloat("Bias", bias, 0f, 0.2f)) rc.ssaoBias = bias[0];
+                if (ImGui.menuItem("Enabled", "", rc.aoEnabled)) rc.aoEnabled = !rc.aoEnabled;
+                if (ImGui.menuItem("Show AO buffer", "", rc.aoDebugView)) rc.aoDebugView = !rc.aoDebugView;
+                ImGui.separator();
+                String[] qualities = {"Low", "Medium", "High"};
+                for (int i = 0; i < qualities.length; i++) {
+                    if (ImGui.menuItem("Quality: " + qualities[i], "", rc.aoQuality == i)) rc.aoQuality = i;
+                }
+                if (ImGui.menuItem("Half resolution", "", rc.aoHalfResolution)) rc.aoHalfResolution = !rc.aoHalfResolution;
+                ImGui.separator();
+                float[] radius = {rc.aoRadius};
+                if (ImGui.sliderFloat("Radius", radius, 0.1f, 5f)) rc.aoRadius = radius[0];
+                ImGui.setItemTooltip("How far away (world units) geometry can be and still darken a surface.");
+                float[] falloff = {rc.aoFalloff};
+                if (ImGui.sliderFloat("Falloff", falloff, 0.05f, 1f)) rc.aoFalloff = falloff[0];
+                ImGui.setItemTooltip("How gradually occluders fade out towards the radius.");
+                float[] intensity = {rc.aoIntensity};
+                if (ImGui.sliderFloat("Intensity", intensity, 0.5f, 4f)) rc.aoIntensity = intensity[0];
+                ImGui.separator();
+                if (ImGui.menuItem("Temporal smoothing", "", rc.aoTemporal)) rc.aoTemporal = !rc.aoTemporal;
+                float[] blend = {rc.aoTemporalBlend};
+                if (ImGui.sliderFloat("New frame weight", blend, 0.02f, 1f)) rc.aoTemporalBlend = blend[0];
                 if (ImGui.menuItem("Temporal smoothing", "", rc.ssaoTemporal)) rc.ssaoTemporal = !rc.ssaoTemporal;
                 float[] blend = {rc.ssaoTemporalBlend};
                 if (ImGui.sliderFloat("New frame weight", blend, 0.02f, 1f)) rc.ssaoTemporalBlend = blend[0];
@@ -267,7 +369,8 @@ public class EditorLayer implements EngineLayer {
 
     private void shortcuts() {
         ImGuiIO io = ImGui.getIO();
-        if (io.getWantTextInput() || viewport.isFlying()) return;
+        // Typing in a script must not trigger G/R/T/F/Delete etc. (the code editor isn't an ImGui text field).
+        if (io.getWantTextInput() || viewport.isFlying() || ctx.scriptEditor().hasKeyboardFocus()) return;
 
         boolean ctrl = io.getKeyCtrl();
         boolean editing = !Engine.isPlaying();
@@ -316,6 +419,7 @@ public class EditorLayer implements EngineLayer {
         ctx.clearSelection();
         ctx.esm().ReplaceScene("untitled", new Scene());
         ctx.esm().SetScene("untitled");
+        ctx.esm().unloadOtherScenes();
         ctx.setScenePath(null);
         updateTitle();
     }
@@ -330,6 +434,7 @@ public class EditorLayer implements EngineLayer {
         try {
             ctx.clearSelection();
             Engine.loadScene(path);
+            ctx.esm().unloadOtherScenes();   // the editor edits one scene at a time
             ctx.setScenePath(path);
         } catch (IOException | RuntimeException e) {
             System.err.println("(Editor) Failed to open scene " + path + ": " + e);

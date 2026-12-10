@@ -134,16 +134,16 @@ public class Model extends Component {
 
     public void Draw(Shader shader) {
         updateModelMatrix();
+        shader.setUniformMat4("model", getModelMatrix());
         for (Mesh m : meshes) {
-            shader.setUniformMat4("model", getModelMatrix());
             m.Draw(shader);
         }
     }
 
     public void DrawNoMaterials(Shader shader) {
         updateModelMatrix();
+        shader.setUniformMat4("model", getModelMatrix());
         for (Mesh m : meshes) {
-            shader.setUniformMat4("model", getModelMatrix());
             m.DrawNoMaterials(shader);
         }
     }
@@ -177,15 +177,8 @@ public class Model extends Component {
      * (set via centerOrigin()) applied first.
      */
     public void updateModelMatrix() {
-        transform.model_matrix.identity()
-                .translate(transform.position)
-                .rotateXYZ(
-                        (float) Math.toRadians(transform.rotation.x),
-                        (float) Math.toRadians(transform.rotation.y),
-                        (float) Math.toRadians(transform.rotation.z)
-                )
-                .scale(transform.scale)
-                .translate(originOffset);
+        // World matrix (through any parents), then the origin offset.
+        transform.model_matrix.set(transform.getWorldMatrix()).translate(originOffset);
     }
 
     @LuaExpose
@@ -195,10 +188,9 @@ public class Model extends Component {
 
         for (Mesh mesh : meshes) {
             for (Vertex v : mesh.getVertices()) {
-                v.Position.rewind();
-                sum.x += v.Position.get();
-                sum.y += v.Position.get();
-                sum.z += v.Position.get();
+                sum.x += v.x();
+                sum.y += v.y();
+                sum.z += v.z();
                 totalVertices++;
             }
         }
@@ -221,10 +213,9 @@ public class Model extends Component {
 
         for (Mesh mesh : meshes) {
             for (Vertex v : mesh.getVertices()) {
-                v.Position.rewind();
-                float x = v.Position.get();
-                float y = v.Position.get();
-                float z = v.Position.get();
+                float x = v.x();
+                float y = v.y();
+                float z = v.z();
 
                 min.min(new Vector3f(x, y, z));
                 max.max(new Vector3f(x, y, z));

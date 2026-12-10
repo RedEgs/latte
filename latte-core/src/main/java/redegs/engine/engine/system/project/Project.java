@@ -121,19 +121,69 @@ public final class Project {
     }
 
     /**
-     * Turns a path into the form saved in scene files: relative (with '/') when it is inside the current
-     * project, unchanged otherwise.
+     * Turns a path into the form saved in scene files, so a project keeps working when it is moved or
+     * opened on another machine. In order of preference:
+     * <ol>
+     *   <li>inside the current project: relative to the project ("assets/meshes/x.gltf");</li>
+     *   <li>an engine resource on the classpath (e.g. editor icons): its resource name ("icons/x.png"),
+     *       which {@link redegs.engine.graphics.Image} loads from the classpath;</li>
+     *   <li>anywhere else on the same drive: relative to the project with "../", which keeps working as
+     *       long as the project and that folder move together (e.g. both inside the repository);</li>
+     *   <li>otherwise (another drive): unchanged.</li>
+     * </ol>
+     * Paths are always written with '/'. {@link #resolve} turns every form back into an openable path.
      */
     public static String toStored(String path) {
-        if (path == null || path.isBlank() || current == null) return path;
+        if (path == null || path.isBlank()) return path;
         try {
             Path p = Path.of(path);
             if (!p.isAbsolute()) return path.replace('\\', '/');
             p = p.normalize();
-            if (p.startsWith(current.root)) return current.root.relativize(p).toString().replace('\\', '/');
+
+            if (current != null && p.startsWith(current.root)) return slashes(current.root.relativize(p));
+
+            String resource = classpathResourceName(p);
+            if (resource != null) return resource;
+
+            if (current != null && p.getRoot() != null && p.getRoot().equals(current.root.getRoot())) {
+                return slashes(current.root.relativize(p));
+            }
         } catch (RuntimeException ignored) {
+            // Not a valid path on this system (e.g. a generated key): store as-is.
         }
         return path;
+    }
+
+    private static String slashes(Path p) {
+        return p.toString().replace('\\', '/');
+    }
+
+    /**
+     * If {@code file} is a copy of a classpath resource (e.g. ".../target/classes/icons/x.png" or
+     * ".../src/main/resources/icons/x.png"), returns its resource name ("icons/x.png"), else null.
+     * Tries the longest trailing part of the path first; the sizes must match so an unrelated file that
+     * merely shares a name is not mistaken for an engine resource.
+     */
+    private static String classpathResourceName(Path file) {
+        long size;
+        try {
+            if (!Files.isRegularFile(file)) return null;
+            size = Files.size(file);
+        } catch (IOException e) {
+            return null;
+        }
+        int n = file.getNameCount();
+        for (int i = 1; i < n - 1; i++) {   // at least a folder + file name, never the bare file name
+            String name = slashes(file.subpath(i, n));
+            java.net.URL url = Project.class.getClassLoader().getResource(name);
+            if (url == null) continue;
+            try {
+                if (!"file".equals(url.getProtocol())) return name;   // inside a jar: name match is enough
+                if (Files.size(Path.of(url.toURI())) == size) return name;
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
     }
 
     public Path getRoot() {

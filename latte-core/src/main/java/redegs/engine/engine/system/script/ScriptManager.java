@@ -34,7 +34,8 @@ public class ScriptManager {
 
         running = true;
         for (Script s : scripts) {
-            s.OnStart();
+            // Scripts on switched-off entities start when they are first updated (switched on).
+            if (esm.isActiveInHierarchy(s.getEntity())) s.OnStart();
         }
     }
 }

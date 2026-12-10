@@ -41,6 +41,11 @@ public class PointLightSource extends LightSource {
         );
     }
 
+    /** How far from the light's centre it reaches (the shadow map's far plane). Area lights add their size. */
+    public float reach() {
+        return radius;
+    }
+
     @LuaExpose
     public float getRadius() {
         return radius;

@@ -1,4 +1,4 @@
 {
   "name": "Sandbox",
-  "startScene": "scenes/main.json"
+  "startScene": "scenes/compound.json"
 }

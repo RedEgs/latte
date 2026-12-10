@@ -50,7 +50,7 @@ import static redegs.engine.util.Debug.glCheckError;
  * </pre>
  */
 public class Engine {
-    public static final String VERSION = "0.3";
+    public static final String VERSION = "0.5";
 
     private static Engine INSTANCE;
     private static long window = NULL;
@@ -159,6 +159,7 @@ public class Engine {
         loader.register(Texture.class);
         loader.register(Model.class);
         loader.register(PointLightSource.class);
+        loader.register(redegs.engine.graphics.lights.AreaLightSource.class);
         loader.register(Billboard.class);
         loader.register(BoundingBox.class);
         loader.register(Script.class);

@@ -39,6 +39,7 @@ public class ViewportPanel {
         // the gizmo could stop seeing the mouse and clicks went through it. The toolbar shows the play state.
         boolean visible = ImGui.begin("Viewport###Viewport", flags);
         ImGui.popStyleVar();
+        dockId = ImGui.getWindowDockID();
 
         if (!visible) {
             ImGui.end();
@@ -114,7 +115,10 @@ public class ViewportPanel {
         Model model = ctx.esm().getComponent(entity, Model.class);
         Vector3f offset = model != null ? model.getOriginOffset() : new Vector3f();
 
-        // Same matrix the renderer uses: T(position) * R(rotation XYZ, degrees) * S(scale) * T(offset).
+        // Same matrix the renderer uses: parent world * T(position) * R(rotation XYZ, degrees) * S(scale) * T(offset).
+        // The gizmo works in world space; its result is taken back into the parent's space below,
+        // so `before`/`after` and the write-back are all local.
+        Matrix4f parentWorld = t.getParentWorldMatrix();
         Matrix4f before = new Matrix4f().translate(t.position)
                 .rotateXYZ((float) Math.toRadians(t.rotation.x), (float) Math.toRadians(t.rotation.y), (float) Math.toRadians(t.rotation.z))
                 .scale(t.scale)
@@ -125,7 +129,7 @@ public class ViewportPanel {
         float[] matrix = new float[16];
         ctx.camera().getView().get(view);
         ctx.camera().getProjection().get(proj);
-        before.get(matrix);
+        new Matrix4f(parentWorld).mul(before).get(matrix);
 
         ImGuizmo.setOrthographic(false);
         ImGuizmo.setDrawList();
@@ -138,7 +142,7 @@ public class ViewportPanel {
         // Decompose with JOML: ImGuizmo's decomposeMatrixToComponents uses a different Euler order
         // than Transform (rotateXYZ), which rewrote the rotation of multi-axis-rotated objects every frame.
         // Only the part the current tool edits is written back, so the rest never drifts.
-        Matrix4f after = new Matrix4f().set(matrix);
+        Matrix4f after = new Matrix4f(parentWorld).invert().mul(new Matrix4f().set(matrix));
         Vector3f pivotBefore = before.getTranslation(new Vector3f());
         Vector3f pivotAfter = after.getTranslation(new Vector3f());
 
@@ -176,6 +180,13 @@ public class ViewportPanel {
 
     public boolean isFocused() {
         return focused;
+    }
+
+    private int dockId;
+
+    /** Dock node the viewport is in (script editor tabs open next to it), or 0. */
+    public int getDockId() {
+        return dockId;
     }
 
     public boolean isFlying() {

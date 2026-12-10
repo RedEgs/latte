@@ -59,6 +59,9 @@ public class EditorLayer implements EngineLayer {
         updateTitle();
     }
 
+    /** Point-light icons in the viewport while editing. */
+    private final EditorIcons icons = new EditorIcons();
+
     @Override
     public void onUpdate(double deltaTime) {
         dt = deltaTime;
@@ -66,6 +69,7 @@ public class EditorLayer implements EngineLayer {
             stopRequested = false;
             ctx.stop();
         }
+        if (ctx != null && !Engine.isPlaying()) icons.update(ctx);
     }
 
     @Override
@@ -195,6 +199,9 @@ public class EditorLayer implements EngineLayer {
                 if (ImGui.sliderFloat("Radius", radius, 0.05f, 5f)) rc.ssaoRadius = radius[0];
                 float[] bias = {rc.ssaoBias};
                 if (ImGui.sliderFloat("Bias", bias, 0f, 0.2f)) rc.ssaoBias = bias[0];
+                if (ImGui.menuItem("Temporal smoothing", "", rc.ssaoTemporal)) rc.ssaoTemporal = !rc.ssaoTemporal;
+                float[] blend = {rc.ssaoTemporalBlend};
+                if (ImGui.sliderFloat("New frame weight", blend, 0.02f, 1f)) rc.ssaoTemporalBlend = blend[0];
                 ImGui.endMenu();
             }
             if (ImGui.beginMenu("Point light shadows")) {

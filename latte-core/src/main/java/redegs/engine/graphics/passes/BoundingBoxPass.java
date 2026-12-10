@@ -1,7 +1,9 @@
 package redegs.engine.graphics.passes;
 
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import redegs.engine.engine.components.BoundingBox;
+import redegs.engine.engine.components.ControllableCamera;
 import redegs.engine.graphics.Mesh;
 import redegs.engine.graphics.Shader;
 import redegs.engine.graphics.system.render.RenderContext;
@@ -48,6 +50,40 @@ public class BoundingBoxPass extends RenderPass {
 
         }
 
+        System.out.println(render_context.selected_camera);
+        if (render_context.selected_camera != null) {
+
+            if (render_context.selected_camera instanceof ControllableCamera) {
+                shader.setUniformMat4("model",  new Matrix4f());
+            } else {
+                shader.setUniformMat4("model",  render_context.selected_camera.getTransform().model_matrix);
+            }
+            shader.setUniform3f("col", new Vector3f(1, 1, 1));
+
+            Mesh mesh = render_context.selected_camera.toWireframeMesh();
+            mesh.DrawLines(shader);
+
+
+        }
+
+
 
     }
+//
+//    public static Vector3f[] frustumCorners(Camera cam, float displayFar) {
+//        Matrix4f invViewProj = new Matrix4f(cam.getProjection()).mul(cam.getView()).invert();
+//        Vector3f[] c = new Vector3f[8];
+//        for (int i = 0; i < 8; i++) {
+//            c[i] = invViewProj.transformProject(new Vector3f(
+//                    (i & 1) == 0 ? -1 : 1,
+//                    (i & 2) == 0 ? -1 : 1,
+//                    (i & 4) == 0 ? -1 : 1));
+//        }
+//        // Your far plane is at 1000, which would draw lines across the whole map. Pull the far
+//        // corners back along their edges to a readable distance.
+//        float near = 0.1f, far = 1000f;   // what Camera.setFov uses
+//        float t = (displayFar - near) / (far - near);
+//        for (int i = 0; i < 4; i++) c[i + 4] = new Vector3f(c[i]).lerp(c[i + 4], t);
+//        return c;
+//    }
 }

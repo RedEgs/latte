@@ -52,6 +52,21 @@ public class Billboard extends Component  {
         init();
     }
 
+    /** An editor-only icon: belongs to no entity and is never added to a scene (so it is never saved). */
+    public static Billboard editorIcon(Texture texture) {
+        return new Billboard(texture, null);
+    }
+
+    private Billboard(Texture texture, Void detached) {
+        super(-1);
+        this.name = "BillboardComponent";
+        this.mesh = MeshPrimitives.quad();
+        this.transform = new Transform(-1);
+        this._ownsTransform = true;
+        this.texture = texture;
+        setPosition(transform.position);
+    }
+
     public void init() {
         this.name = "BillboardComponent";
         this.mesh = MeshPrimitives.quad();
@@ -112,7 +127,7 @@ public class Billboard extends Component  {
         if (texture == null) return;
 
         shader.setUniformMat4("model", transform.model_matrix);
-        texture.use(texture.getId(), shader, "tex");
+        texture.use(0, shader, "tex");
         mesh.DrawNoMaterials(shader);
     }
 

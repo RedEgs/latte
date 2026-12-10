@@ -143,6 +143,15 @@
         "assetKey": "assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png"
       },
       {
+        "location": "I:\\Programming\\Java\\latte\\latte-core\\target\\classes\\icons\\point-light.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\latte-core\\target\\classes\\icons\\point-light.png"
+      },
+      {
         "location": "assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
@@ -1394,23 +1403,6 @@
     {
       "id": 5,
       "components": {
-        "Collider": {
-          "shape": "MESH",
-          "halfExtents": {
-            "x": 0.5,
-            "y": 0.5,
-            "z": 0.5
-          },
-          "radius": 0.5,
-          "height": 1.0,
-          "offset": {
-            "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
-          },
-          "friction": 0.5,
-          "restitution": 0.0
-        },
         "Model": {
           "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sponza.obj",
           "meshMaterials": [
@@ -2470,6 +2462,23 @@
             ]
           ]
         },
+        "Collider": {
+          "shape": "MESH",
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "friction": 0.5,
+          "restitution": 0.0
+        },
         "Transform": {
           "position": {
             "x": 0.0,
@@ -2577,14 +2586,14 @@
             "z": -0.2683282
           },
           "ambient": {
-            "x": 0.17156863,
-            "y": 0.17156863,
-            "z": 0.17156863
+            "x": 0.08333331,
+            "y": 0.08333331,
+            "z": 0.08333331
           },
           "diffuse": {
-            "x": 0.5,
-            "y": 0.5,
-            "z": 0.5
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
           },
           "specular": {
             "x": 0.5,
@@ -2621,7 +2630,7 @@
         "ControllableCamera": {
           "width": 987,
           "height": 588,
-          "fov": 73.0,
+          "fov": 80.0,
           "speed": 5.0,
           "sensitivity": 0.1,
           "transform": {
@@ -2662,6 +2671,118 @@
             "x": 1.0,
             "y": 1.0,
             "z": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": 27,
+      "components": {}
+    },
+    {
+      "id": 28,
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 7.804744,
+            "y": 6.5419464,
+            "z": -1.9353178
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": 7.804744,
+            "y": 6.5419464,
+            "z": -1.9353178
+          },
+          "color": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "intensity": 1.481,
+          "radius": 11.538,
+          "castShadows": true,
+          "transform": {
+            "position": {
+              "x": 7.804744,
+              "y": 6.5419464,
+              "z": -1.9353178
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 29,
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 7.6449895,
+            "y": 7.398802,
+            "z": 1.9085176
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": 7.6449895,
+            "y": 7.398802,
+            "z": 1.9085176
+          },
+          "color": {
+            "x": 0.0023067978,
+            "y": 0.11249065,
+            "z": 0.4705882
+          },
+          "intensity": 3.885,
+          "radius": 7.692,
+          "castShadows": true,
+          "transform": {
+            "position": {
+              "x": 7.6449895,
+              "y": 7.398802,
+              "z": 1.9085176
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
           }
         }
       }

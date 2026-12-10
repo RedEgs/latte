@@ -1,5 +1,6 @@
 package redegs.engine.graphics.system.render;
 
+import redegs.engine.graphics.Texture;
 import org.joml.Matrix4f;
 import redegs.engine.engine.components.Billboard;
 import redegs.engine.engine.components.BoundingBox;
@@ -31,10 +32,12 @@ public class RenderContext {
 
     public List<Model> models = new ArrayList<>();
     public List<Billboard> billboards = new ArrayList<>();
+    public List<Billboard> editor_billboards = new ArrayList<>();
     public List<PointLightSource> lights = new ArrayList<>();
     public List<BoundingBox> boundingBoxes = new ArrayList<>();
     public DirectionalLightSource dir_light;
     public Model selected_model;
+    public Camera selected_camera;
 
     public FrameBuffer gbuffer;
     public FrameBuffer shadowmap;
@@ -49,6 +52,14 @@ public class RenderContext {
     /** Sample hemisphere radius in world units. */
     public float ssaoRadius = 0.5f;
     public float ssaoBias = 0.025f;
+    /** Average the AO over recent frames (reprojected), which removes most of the remaining shimmer. */
+    public boolean ssaoTemporal = true;
+    /** How much of each new frame goes into the temporal average (lower = smoother, slower to react). */
+    public float ssaoTemporalBlend = 0.05f;
+    /** Turn the noise pattern every frame, so the average sees more sample directions (smoother AO, but needs a low blend). */
+    public boolean ssaoTemporalJitter = true;
+    /** The AO the lighting pass uses (blurred, then temporally filtered). Set by the SSAO pass. */
+    public Texture ssaoResult;
 
     // Normal maps
     public boolean normalMapsEnabled = true;

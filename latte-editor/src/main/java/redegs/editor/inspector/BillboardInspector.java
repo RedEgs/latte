@@ -7,7 +7,10 @@ import redegs.editor.Widgets;
 import redegs.engine.engine.components.Billboard;
 import redegs.engine.graphics.Texture;
 
+import java.util.ArrayList;
+
 public class BillboardInspector extends ComponentInspector<Billboard> {
+
     public BillboardInspector() {
         super(Billboard.class);
     }

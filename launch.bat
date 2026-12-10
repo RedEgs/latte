@@ -90,5 +90,5 @@ goto :eof
 
 :fail
 rem Keep a double-clicked window open so the error can be read.
-echo %cmdcmdline% | find /i "/c" >nul && pause
+echo %cmdcmdline% | "%SystemRoot%\System32\find.exe" /i "/c" >nul && pause
 exit /b 1

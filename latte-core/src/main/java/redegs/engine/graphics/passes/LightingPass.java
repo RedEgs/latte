@@ -1,5 +1,6 @@
 package redegs.engine.graphics.passes;
 
+import redegs.engine.graphics.Texture;
 import org.lwjgl.system.MemoryStack;
 import redegs.engine.graphics.Mesh;
 import redegs.engine.graphics.MeshPrimitives;
@@ -52,7 +53,8 @@ public class LightingPass  extends RenderPass {
             shader.setUniform1f("sunShadowTexel", render_context.sunShadowTexel);
             shader.setUniform1f("sunShadowDepthRange", render_context.sunShadowDepthRange);
         }
-        render_context.ssaoBlur.getColorTexture(0).use(5, shader, "ssao");
+        Texture ao = render_context.ssaoResult != null ? render_context.ssaoResult : render_context.ssaoBlur.getColorTexture(0);
+        ao.use(5, shader, "ssao");
         shader.setUniform1i("ssaoDebugView", render_context.ssaoDebugView ? 1 : 0);
         shader.setUniform1i("normalDebugView", render_context.normalDebugView ? 1 : 0);
         if (render_context.pointShadows != null) {

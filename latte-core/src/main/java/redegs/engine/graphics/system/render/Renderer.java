@@ -76,6 +76,27 @@ public class Renderer<T extends Pipeline> {
     }
 
 
+    public void submitEditorBillboard(Billboard Billboard) {
+        pipeline.getRenderContext().editor_billboards.add(Billboard);
+    }
+    public void submitEditorBillboards(List<Billboard> Billboards) {
+        pipeline.getRenderContext().editor_billboards.addAll(Billboards);
+    }
+    public void clearEditorBillboards() {pipeline.getRenderContext().editor_billboards.clear(); }
+    public List<Billboard> popEditorBillboards() {
+        List<Billboard> Billboards = new ArrayList<>( pipeline.getRenderContext().editor_billboards);
+        pipeline.getRenderContext().editor_billboards.clear();
+        return Billboards;
+    }
+    public void removeEditorBillboard(Billboard billboard) {
+        pipeline.getRenderContext().editor_billboards.remove(billboard);
+    }
+    public List<Billboard> getEditorBillboards() {
+        return pipeline.getRenderContext().editor_billboards;
+    }
+
+
+
     public void submitDirectionalLight(DirectionalLightSource light) {
         pipeline.getRenderContext().dir_light = light;
     }
@@ -156,10 +177,17 @@ public class Renderer<T extends Pipeline> {
     public Model getSelectedModel() {
         return pipeline.getRenderContext().selected_model;
     }
+    public Camera getSelectedCamera() {
+        return pipeline.getRenderContext().selected_camera;
+    }
 
     public void selectModel(Model model) {
         this.pipeline.getRenderContext().selected_model = model;
     }
+    public void selectCamera(Camera camera) {
+        this.pipeline.getRenderContext().selected_camera = camera;
+    }
+
 
     public void resize(int width, int height) {
         this.pipeline.setSize(width, height);

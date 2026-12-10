@@ -709,7 +709,7 @@ public class Shader {
     
     void main()
     {
-        UvCoords = UV;
+        UvCoords = vec2(UV.x, 1.0 - UV.y); // images are uploaded top row first (models flip UVs on import to match)
     
         vec3 centerWS = model[3].xyz;
     

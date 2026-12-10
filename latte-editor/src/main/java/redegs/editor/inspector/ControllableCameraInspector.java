@@ -3,12 +3,23 @@ package redegs.editor.inspector;
 import imgui.ImGui;
 import redegs.editor.EditorContext;
 import redegs.engine.engine.components.ControllableCamera;
+import redegs.engine.graphics.Camera;
 
 public class ControllableCameraInspector extends ComponentInspector<ControllableCamera> {
     private final CameraInspector camera = new CameraInspector();
 
     public ControllableCameraInspector() {
         super(ControllableCamera.class);
+    }
+
+    @Override
+    protected void onSelect(ControllableCamera m, EditorContext ctx) {
+        camera.onSelect(m, ctx); // frustum outline + camera icon
+    }
+
+    @Override
+    protected void onDeselect(ControllableCamera m, EditorContext ctx) {
+        camera.onDeselect(m, ctx);
     }
 
     @Override

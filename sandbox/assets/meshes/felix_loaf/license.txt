@@ -1,0 +1,11 @@
+Model Information:
+* title:	felix loaf
+* source:	https://sketchfab.com/3d-models/felix-loaf-ab9c0e495b8741ca959e77070eac4d30
+* author:	anna (https://sketchfab.com/fml42)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "felix loaf" (https://sketchfab.com/3d-models/felix-loaf-ab9c0e495b8741ca959e77070eac4d30) by anna (https://sketchfab.com/fml42) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

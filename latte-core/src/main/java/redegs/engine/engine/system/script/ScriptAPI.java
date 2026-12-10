@@ -1,0 +1,644 @@
+package redegs.engine.engine.system.script;
+
+import org.joml.Vector3f;
+import org.luaj.vm2.Globals;
+import org.luaj.vm2.LuaError;
+import org.luaj.vm2.LuaTable;
+import org.luaj.vm2.LuaValue;
+import org.luaj.vm2.Varargs;
+import org.luaj.vm2.lib.OneArgFunction;
+import org.luaj.vm2.lib.TwoArgFunction;
+import org.luaj.vm2.lib.VarArgFunction;
+import org.luaj.vm2.lib.ZeroArgFunction;
+import redegs.Engine;
+import redegs.engine.engine.system.EntitySceneManager;
+import redegs.engine.engine.system.component.Component;
+import redegs.engine.engine.system.component.ComponentMeta;
+import redegs.engine.engine.system.component.ComponentRegistry;
+import redegs.engine.engine.system.script.datatypes.LuaVector3f;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Builds the Lua-facing API.
+ *
+ * Entity tables ({@code self}, {@code esm.getEntity(id)}, {@code esm.createEntity()}):
+ * <pre>
+ *   self.id                          -- entity id
+ *   self.components                  -- live list: #self.components, ipairs(self.components)
+ *   self.components.Transform        -- live lookup by name (class name, getName() or @ComponentMeta name)
+ *   self:getComponent("Transform")   -- same as above
+ *   self:hasComponent / addComponent / removeComponent / getComponents / destroy
+ * </pre>
+ * One table per entity id and one wrapper per component are cached, so {@code a == b} works and
+ * looking components up every frame doesn't allocate a new wrapper each time.
+ * Every function accepts both dot and colon call syntax.
+ */
+public class ScriptAPI {
+
+    private static final Map<Integer, LuaTable> ENTITY_TABLES = new HashMap<>();
+    private static final Map<Class<?>, Map<String, List<Method>>> EXPOSED_METHODS = new ConcurrentHashMap<>();
+    private static final Pattern ERROR_LINE = Pattern.compile(":(\\d+)");
+
+    /** Forget cached entity tables (and any fields scripts stored on them). Called when play starts. */
+    public static void reset() {
+        ENTITY_TABLES.clear();
+    }
+
+    public static void setupAPI(Globals globals, int entity) {
+        LuaTable entityTable = entityTable(entity);
+
+        globals.set("self", entityTable);
+        globals.set("entity", entityTable);
+        LuaTable esm = createEsmTable();
+        globals.set("esm", esm);
+        globals.set("scene", esm);
+
+        globals.set("print", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                System.out.println(joinArgs(args));
+                return LuaValue.NIL;
+            }
+        });
+        globals.set("warn", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                System.err.println("[Lua warning] " + joinArgs(args));
+                return LuaValue.NIL;
+            }
+        });
+        globals.set("vec3", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaVector3f.create(new Vector3f(
+                        (float) args.arg(1).optdouble(0),
+                        (float) args.arg(2).optdouble(0),
+                        (float) args.arg(3).optdouble(0)
+                ));
+            }
+        });
+        globals.set("deltaTime", new ZeroArgFunction() {
+            @Override
+            public LuaValue call() {
+                return LuaValue.valueOf(Engine.getDeltaTime());
+            }
+        });
+        globals.set("physics", createPhysicsTable());
+        globals.set("input", createInputTable());
+        globals.set("time", new ZeroArgFunction() {
+            @Override
+            public LuaValue call() {
+                return LuaValue.valueOf(org.lwjgl.glfw.GLFW.glfwGetTime());
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // physics / input
+    // ------------------------------------------------------------------
+
+    /**
+     * physics.raycast(origin, direction, maxDistance [, ignoreEntity]) -> {entity, point, normal, distance} or nil
+     * physics.getGravity() / physics.setGravity(vec3)
+     */
+    private static LuaTable createPhysicsTable() {
+        LuaTable t = new LuaTable();
+        t.set("raycast", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                Vector3f origin = (Vector3f) convert(args.arg(1), Vector3f.class);
+                Vector3f dir = (Vector3f) convert(args.arg(2), Vector3f.class);
+                float max = (float) args.arg(3).optdouble(1000.0);
+                int ignore = args.arg(4).isnil() ? -1 : toEntityId(args.arg(4));
+                redegs.engine.physics.RaycastHit hit = redegs.engine.physics.Physics.raycast(origin, dir, max, ignore);
+                if (hit == null) return LuaValue.NIL;
+                LuaTable r = new LuaTable();
+                r.set("entity", entityTable(hit.entity()));
+                r.set("entityId", LuaValue.valueOf(hit.entity()));
+                r.set("point", LuaVector3f.create(hit.point()));
+                r.set("normal", LuaVector3f.create(hit.normal()));
+                r.set("distance", LuaValue.valueOf(hit.distance()));
+                return r;
+            }
+        });
+        t.set("getGravity", new ZeroArgFunction() {
+            @Override
+            public LuaValue call() {
+                return LuaVector3f.create(redegs.engine.physics.Physics.getGravity());
+            }
+        });
+        t.set("setGravity", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                redegs.engine.physics.Physics.setGravity((Vector3f) convert(args.arg(1), Vector3f.class));
+                return LuaValue.NIL;
+            }
+        });
+        return t;
+    }
+
+    /** input.isKeyDown("W"), input.wasPressed("SPACE"). Names are GLFW key names without GLFW_KEY_. */
+    private static LuaTable createInputTable() {
+        LuaTable t = new LuaTable();
+        t.set("isKeyDown", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(redegs.engine.engine.system.Input.isKeyDown(keyCode(args.arg(1))));
+            }
+        });
+        t.set("wasPressed", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(redegs.engine.engine.system.Input.wasPressed(keyCode(args.arg(1))));
+            }
+        });
+        return t;
+    }
+
+    private static final Map<String, Integer> KEY_CODES = new HashMap<>();
+
+    private static int keyCode(LuaValue v) {
+        if (v.isnumber()) return v.toint();
+        String name = v.checkjstring().toUpperCase().replace(' ', '_');
+        return KEY_CODES.computeIfAbsent(name, n -> {
+            try {
+                return org.lwjgl.glfw.GLFW.class.getField("GLFW_KEY_" + n).getInt(null);
+            } catch (ReflectiveOperationException e) {
+                throw new LuaError("Unknown key '" + n + "' (use names like W, SPACE, LEFT_SHIFT, F1, 1)");
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Entity tables
+    // ------------------------------------------------------------------
+
+    /** The (cached) Lua table for an entity id. */
+    public static LuaTable entityTable(int entity) {
+        return ENTITY_TABLES.computeIfAbsent(entity, ScriptAPI::createEntityTable);
+    }
+
+    private static LuaTable createEntityTable(int entity) {
+        LuaTable entityTable = new LuaTable();
+        entityTable.set("id", entity);
+
+        entityTable.set("getComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                Component component = getComponentByName(entity, stringArg(args, entityTable));
+                return component == null ? LuaValue.NIL : wrapComponent(component);
+            }
+        });
+        entityTable.set("hasComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(getComponentByName(entity, stringArg(args, entityTable)) != null);
+            }
+        });
+        entityTable.set("addComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return addComponent(entity, stringArg(args, entityTable));
+            }
+        });
+        entityTable.set("removeComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return removeComponent(entity, stringArg(args, entityTable));
+            }
+        });
+        entityTable.set("getComponents", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return componentList(entity);
+            }
+        });
+        entityTable.set("destroy", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                EntitySceneManager.getInstance().deleteEntity(entity);
+                return LuaValue.NIL;
+            }
+        });
+        // Kept for older scripts: self.components is always live now, so there's nothing to refresh.
+        entityTable.set("refresh", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return entityTable;
+            }
+        });
+
+        LuaTable meta = new LuaTable();
+        meta.set(LuaValue.INDEX, new TwoArgFunction() {
+            @Override
+            public LuaValue call(LuaValue table, LuaValue key) {
+                // Not stored on the table, so every read of self.components reflects the scene right now.
+                if (key.isstring() && "components".equals(key.tojstring())) {
+                    return componentList(entity);
+                }
+                return LuaValue.NIL;
+            }
+        });
+        meta.set(LuaValue.TOSTRING, new OneArgFunction() {
+            @Override
+            public LuaValue call(LuaValue table) {
+                return LuaValue.valueOf("Entity(" + entity + ")");
+            }
+        });
+        entityTable.setmetatable(meta);
+
+        return entityTable;
+    }
+
+    /**
+     * A snapshot list of the entity's components as a proper Lua sequence (# and ipairs work),
+     * with a by-name lookup on the metatable so names don't show up as extra entries in pairs().
+     */
+    private static LuaTable componentList(int entity) {
+        LuaTable list = new LuaTable();
+        int index = 1;
+        for (Object object : EntitySceneManager.getInstance().getComponents(entity)) {
+            if (object instanceof Component component) {
+                list.set(index++, wrapComponent(component));
+            }
+        }
+
+        LuaTable meta = new LuaTable();
+        meta.set(LuaValue.INDEX, new TwoArgFunction() {
+            @Override
+            public LuaValue call(LuaValue table, LuaValue key) {
+                if (!key.isstring() || key.isnumber()) return LuaValue.NIL;
+                Component component = getComponentByName(entity, key.tojstring());
+                return component == null ? LuaValue.NIL : wrapComponent(component);
+            }
+        });
+        list.setmetatable(meta);
+        return list;
+    }
+
+    private static LuaValue addComponent(int entity, String name) {
+        ComponentRegistry.Entry entry = findComponentEntry(name);
+        if (entry == null) {
+            throw new LuaError("Unknown component type '" + name + "'. See esm.componentTypes().");
+        }
+
+        EntitySceneManager esm = EntitySceneManager.getInstance();
+        // The store holds one component per type per entity; adding again would silently replace (and lose) it.
+        Object existing = esm.getComponent(entity, entry.type());
+        if (existing instanceof Component component) {
+            return wrapComponent(component);
+        }
+
+        Component component = entry.factory().apply(entity);
+        esm.addComponent(entity, component);
+        return wrapComponent(component);
+    }
+
+    private static LuaValue removeComponent(int entity, String name) {
+        Component component = getComponentByName(entity, name);
+        if (component == null) {
+            return LuaValue.FALSE;
+        }
+        component.OnDelete();
+        EntitySceneManager.getInstance().removeComponent(entity, component.getClass());
+        return LuaValue.TRUE;
+    }
+
+    // ------------------------------------------------------------------
+    // esm / scene table
+    // ------------------------------------------------------------------
+
+    private static LuaTable createEsmTable() {
+        LuaTable esmTable = new LuaTable();
+
+        esmTable.set("createEntity", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return entityTable(EntitySceneManager.getInstance().createEntity());
+            }
+        });
+        esmTable.set("deleteEntity", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                EntitySceneManager.getInstance().deleteEntity(entityArg(args, esmTable, 0));
+                return LuaValue.NIL;
+            }
+        });
+        esmTable.set("entityCount", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(EntitySceneManager.getInstance().getEntities());
+            }
+        });
+        esmTable.set("getEntity", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int id = entityArg(args, esmTable, 0);
+                if (id < 0 || id >= EntitySceneManager.getInstance().getEntities()) {
+                    return LuaValue.NIL;
+                }
+                return entityTable(id);
+            }
+        });
+        esmTable.set("getEntities", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                // Entities that currently have at least one component (deleted entities have none).
+                EntitySceneManager esm = EntitySceneManager.getInstance();
+                LuaTable list = new LuaTable();
+                int index = 1;
+                for (int id = 0; id < esm.getEntities(); id++) {
+                    if (!esm.getComponents(id).isEmpty()) {
+                        list.set(index++, entityTable(id));
+                    }
+                }
+                return list;
+            }
+        });
+        esmTable.set("getComponents", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return componentList(entityArg(args, esmTable, 0));
+            }
+        });
+        esmTable.set("hasComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int id = entityArg(args, esmTable, 0);
+                return LuaValue.valueOf(getComponentByName(id, stringArg(args, esmTable, 1)) != null);
+            }
+        });
+        esmTable.set("getComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int id = entityArg(args, esmTable, 0);
+                Component component = getComponentByName(id, stringArg(args, esmTable, 1));
+                return component == null ? LuaValue.NIL : wrapComponent(component);
+            }
+        });
+        esmTable.set("addComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return addComponent(entityArg(args, esmTable, 0), stringArg(args, esmTable, 1));
+            }
+        });
+        esmTable.set("removeComponent", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return removeComponent(entityArg(args, esmTable, 0), stringArg(args, esmTable, 1));
+            }
+        });
+        esmTable.set("componentTypes", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                LuaTable types = new LuaTable();
+                int index = 1;
+                for (ComponentRegistry.Entry entry : ComponentRegistry.all()) {
+                    types.set(index++, entry.name());
+                }
+                return types;
+            }
+        });
+
+        return esmTable;
+    }
+
+    // ------------------------------------------------------------------
+    // Component wrappers
+    // ------------------------------------------------------------------
+
+    /** The (cached) Lua table for a component, exposing its @LuaExpose methods. */
+    public static LuaTable wrapComponent(Component component) {
+        if (component.getScriptHandle() instanceof LuaTable cached) {
+            return cached;
+        }
+
+        LuaTable table = new LuaTable();
+        table.set("name", component.getName());
+        table.set("type", component.getClass().getSimpleName());
+        table.set("entity", component.getEntity());
+        table.set("__java", LuaValue.userdataOf(component));
+
+        for (Map.Entry<String, List<Method>> entry : exposedMethods(component.getClass()).entrySet()) {
+            List<Method> overloads = entry.getValue();
+            table.set(entry.getKey(), new VarArgFunction() {
+                @Override
+                public Varargs invoke(Varargs args) {
+                    int offset = args.narg() > 0 && args.arg(1).raweq(table) ? 2 : 1;
+                    Method method = pickOverload(overloads, args.narg() - offset + 1);
+                    try {
+                        Class<?>[] types = method.getParameterTypes();
+                        Object[] javaArgs = new Object[types.length];
+                        for (int i = 0; i < types.length; i++) {
+                            javaArgs[i] = convert(args.arg(i + offset), types[i]);
+                        }
+                        return toLua(method.invoke(component, javaArgs));
+                    } catch (InvocationTargetException e) {
+                        Throwable cause = e.getTargetException();
+                        throw cause instanceof LuaError le ? le : new LuaError(cause);
+                    } catch (LuaError e) {
+                        throw e;
+                    } catch (Exception e) {
+                        throw new LuaError(component.getClass().getSimpleName() + "." + method.getName() + ": " + e);
+                    }
+                }
+            });
+        }
+
+        component.setScriptHandle(table);
+        return table;
+    }
+
+    /** @LuaExpose methods of a class grouped by name (overloads are picked by argument count). */
+    private static Map<String, List<Method>> exposedMethods(Class<?> type) {
+        return EXPOSED_METHODS.computeIfAbsent(type, t -> {
+            Map<String, List<Method>> byName = new LinkedHashMap<>();
+            for (Method method : t.getMethods()) {
+                if (method.isAnnotationPresent(LuaExpose.class)) {
+                    byName.computeIfAbsent(method.getName(), k -> new ArrayList<>()).add(method);
+                }
+            }
+            for (List<Method> overloads : byName.values()) {
+                overloads.sort(Comparator.comparingInt(Method::getParameterCount));
+            }
+            return byName;
+        });
+    }
+
+    private static Method pickOverload(List<Method> overloads, int argCount) {
+        for (Method m : overloads) {
+            if (m.getParameterCount() == argCount) return m;
+        }
+        // No exact match: the smallest overload that takes at least that many args (missing ones become nil).
+        for (Method m : overloads) {
+            if (m.getParameterCount() >= argCount) return m;
+        }
+        return overloads.get(overloads.size() - 1);
+    }
+
+    // ------------------------------------------------------------------
+    // Lookup helpers
+    // ------------------------------------------------------------------
+
+    private static Component getComponentByName(int entity, String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+
+        for (Object object : EntitySceneManager.getInstance().getComponents(entity)) {
+            if (object instanceof Component component && matchesComponentName(component, name)) {
+                return component;
+            }
+        }
+
+        return null;
+    }
+
+    private static ComponentRegistry.Entry findComponentEntry(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+
+        for (ComponentRegistry.Entry entry : ComponentRegistry.all()) {
+            if (entry.name().equals(name) || entry.type().getSimpleName().equals(name)) {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean matchesComponentName(Component component, String name) {
+        if (name.equals(component.getName()) || component.getClass().getSimpleName().equals(name)) {
+            return true;
+        }
+
+        ComponentMeta meta = component.getClass().getAnnotation(ComponentMeta.class);
+        return meta != null && meta.name().equals(name);
+    }
+
+    // ------------------------------------------------------------------
+    // Argument helpers (accept both obj.fn(a, b) and obj:fn(a, b))
+    // ------------------------------------------------------------------
+
+    private static int firstArg(Varargs args, LuaValue self) {
+        return args.narg() > 0 && args.arg(1).raweq(self) ? 2 : 1;
+    }
+
+    private static String stringArg(Varargs args, LuaValue self) {
+        return stringArg(args, self, 0);
+    }
+
+    private static String stringArg(Varargs args, LuaValue self, int index) {
+        return args.arg(firstArg(args, self) + index).checkjstring();
+    }
+
+    /** An entity argument given as either an id or an entity table. */
+    private static int entityArg(Varargs args, LuaValue self, int index) {
+        return toEntityId(args.arg(firstArg(args, self) + index));
+    }
+
+    public static int toEntityId(LuaValue value) {
+        if (value.istable()) {
+            return value.get("id").checkint();
+        }
+        return value.checkint();
+    }
+
+    private static String joinArgs(Varargs args) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 1; i <= args.narg(); i++) {
+            if (i > 1) {
+                out.append("\t");
+            }
+            out.append(toDisplayString(args.arg(i)));
+        }
+        return out.toString();
+    }
+
+    /** Like Lua's tostring(): honours a __tostring metamethod (vectors, entities). */
+    private static String toDisplayString(LuaValue value) {
+        LuaValue meta = value.getmetatable();
+        if (meta != null) {
+            LuaValue handler = meta.rawget(LuaValue.TOSTRING);
+            if (handler.isfunction()) {
+                return handler.call(value).tojstring();
+            }
+        }
+        return value.tojstring();
+    }
+
+    // ------------------------------------------------------------------
+    // Java <-> Lua conversion
+    // ------------------------------------------------------------------
+
+    public static Varargs toLua(Object result) {
+        if (result == null) return LuaValue.NIL;
+        if (result instanceof LuaValue lv) return lv;
+        if (result instanceof Vector3f v) return LuaVector3f.create(v);
+        if (result instanceof Component c) return wrapComponent(c);
+        if (result instanceof Integer i) return LuaValue.valueOf(i);
+        if (result instanceof Long l) return LuaValue.valueOf((double) l);
+        if (result instanceof Float f) return LuaValue.valueOf(f);
+        if (result instanceof Double d) return LuaValue.valueOf(d);
+        if (result instanceof Boolean b) return LuaValue.valueOf(b);
+        if (result instanceof String s) return LuaValue.valueOf(s);
+        return LuaValue.userdataOf(result);
+    }
+
+    public static Object convert(LuaValue v, Class<?> type) {
+        if (type == int.class || type == Integer.class) {
+            // Lets component methods that take an entity id accept an entity table too.
+            return v.istable() ? toEntityId(v) : v.toint();
+        }
+        if (type == float.class || type == Float.class) return (float) v.todouble();
+        if (type == double.class || type == Double.class) return v.todouble();
+        if (type == long.class || type == Long.class) return v.tolong();
+        if (type == boolean.class || type == Boolean.class) return v.toboolean();
+        if (type == String.class) return v.isnil() ? null : v.tojstring();
+        if (LuaValue.class.isAssignableFrom(type)) return v;
+
+        if (type == Vector3f.class) {
+            // Copy, so a setter can't end up sharing (aliasing) another component's vector.
+            Vector3f backing = LuaVector3f.backing(v);
+            if (backing != null) return new Vector3f(backing);
+            if (v.istable()) {
+                return new Vector3f(
+                        (float) v.get("x").optdouble(0),
+                        (float) v.get("y").optdouble(0),
+                        (float) v.get("z").optdouble(0)
+                );
+            }
+            throw new LuaError("Expected vec3, got " + v.typename());
+        }
+
+        if (Component.class.isAssignableFrom(type) && v.istable()) {
+            LuaValue raw = v.rawget(LuaValue.valueOf("__java"));
+            if (raw.isuserdata(type)) return raw.touserdata(type);
+        }
+
+        if (v.isnil() && !type.isPrimitive()) return null;
+
+        throw new LuaError("Unsupported argument type " + type.getSimpleName() + " (got " + v.typename() + ")");
+    }
+
+    public static Integer getErrorLine(LuaError e) {
+        if (e.getMessage() == null) return null;
+        Matcher matcher = ERROR_LINE.matcher(e.getMessage());
+        if (matcher.find()) {
+            return Integer.parseInt(matcher.group(1));
+        }
+        return null;
+    }
+}

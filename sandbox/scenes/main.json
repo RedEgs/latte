@@ -1,0 +1,2670 @@
+{
+  "assets": {
+    "materials": [
+      {
+        "name": "entity7",
+        "ambient": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "diffuse": {
+          "location": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
+          "texture_type": 0,
+          "minFilter": 9987,
+          "magFilter": 9729,
+          "wrapS": 10497,
+          "wrapT": 10497
+        },
+        "normal": "none",
+        "shininess": 198.81769,
+        "assetKey": "entity7"
+      },
+      {
+        "name": "entity8",
+        "ambient": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "diffuse": {
+          "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\felix_loaf\\textures\\mat_nofeatures_diffuse.jpeg",
+          "texture_type": 0,
+          "minFilter": 9987,
+          "magFilter": 9729,
+          "wrapS": 10497,
+          "wrapT": 10497
+        },
+        "normal": "none",
+        "shininess": 198.81769,
+        "assetKey": "entity8"
+      },
+      {
+        "name": "entity5",
+        "ambient": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "diffuse": {
+          "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+          "texture_type": 0,
+          "minFilter": 9987,
+          "magFilter": 9729,
+          "wrapS": 10497,
+          "wrapT": 10497
+        },
+        "normal": {
+          "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+          "texture_type": 0,
+          "linear": true,
+          "minFilter": 9987,
+          "magFilter": 9729,
+          "wrapS": 10497,
+          "wrapT": 10497
+        },
+        "shininess": 19.999998,
+        "assetKey": "entity5"
+      },
+      {
+        "name": "entity3",
+        "ambient": {
+          "x": 0.2,
+          "y": 0.2,
+          "z": 0.2
+        },
+        "diffuse": {
+          "location": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
+          "texture_type": 0,
+          "minFilter": 9987,
+          "magFilter": 9729,
+          "wrapS": 10497,
+          "wrapT": 10497
+        },
+        "normal": "none",
+        "shininess": 198.81769,
+        "assetKey": "entity3"
+      }
+    ],
+    "textures": [
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_details_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_details_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+        "texture_type": 0,
+        "linear": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG#linear"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/crate0_side_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/crate0_side_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_fabric_green_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_fabric_green_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_c_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_c_diff.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG",
+        "texture_type": 0,
+        "linear": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG#linear"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/ground1_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ground1_2_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_2_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_thorn_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_thorn_bump.png#normalFromHeight"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+        "texture_type": 0,
+        "linear": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG#linear"
+      },
+      {
+        "location": "textures/engine/defaultTexture.png",
+        "texture_type": 0,
+        "minFilter": 9728,
+        "magFilter": 9728,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "textures/engine/defaultTexture.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/0slip_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0slip_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_ST_KP.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_ST_KP.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KO.JPG",
+        "texture_type": 0,
+        "linear": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KO.JPG#linear"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech09_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech09_3_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/switch_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/switch_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/water0_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/water0_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech04_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech04_3_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/slipside_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slipside_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/ecop1_4_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ecop1_4_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/uwall1_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/uwall1_2_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/0planet_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0planet_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tlight02_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight02_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_fabric_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_fabric_diff.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tlight07_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight07_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB-bump.jpg",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB-bump.jpg#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/door02_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/door02_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_6_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_6_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\spnza_bricks_a_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\spnza_bricks_a_bump.png#normalFromHeight"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-bump.jpg",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-bump.jpg#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/slime0_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slime0_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall5_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall5_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/slip1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slip1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/plat_side1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/plat_side1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/sky4_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sky4_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_roof_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_roof_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\X01_ST.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\X01_ST.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_curtain_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_curtain_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_c_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_c_bump.png#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_4_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_4_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG",
+        "texture_type": 0,
+        "linear": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG#linear"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/edoor01_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/edoor01_1_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_6_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_6_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\reljef-bump.jpg",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\reljef-bump.jpg#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech10_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech10_3_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_b_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_b_bump.png#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/sfloor4_5_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sfloor4_5_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall3_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall3_1_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\spnza_bricks_a_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\spnza_bricks_a_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_arch_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_arch_diff.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_5_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_5_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_a_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_a_bump.png#normalFromHeight"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\background_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\background_bump.png#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tlight11_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight11_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_floor_a_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_floor_a_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_b_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_b_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\lion.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\lion.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\floor_gloss.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\floor_gloss.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/basebutn3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/basebutn3_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_6_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_6_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/ecop1_6_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ecop1_6_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_hanging.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_hanging.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\background.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\background.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\chain_texture_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\chain_texture_bump.png#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_5_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_5_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/ground1_6_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ground1_6_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tlight10_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight10_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\felix_loaf\\textures\\mat_felixloaf_diffuse.jpeg",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\felix_loaf\\textures\\mat_felixloaf_diffuse.jpeg"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/plat_stem_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/plat_stem_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\RELJEF.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\RELJEF.JPG"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/crate0_top_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/crate0_top_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tlight01_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight01_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech10_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech10_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/0slipbot_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0slipbot_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_dif.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_dif.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/slipbotsd_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slipbotsd_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\felix_loaf\\textures\\mat_nofeatures_diffuse.jpeg",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\felix_loaf\\textures\\mat_nofeatures_diffuse.jpeg"
+      },
+      {
+        "location": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KO.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KO.JPG"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_2_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_3_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_round_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_round_bump.png#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/teleport_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/teleport_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_bump.png#normalFromHeight"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_ceiling_a_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_ceiling_a_diff.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/z_exit_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/z_exit_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_7_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_7_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech08_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech08_1_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_round.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_round.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\lion_bump.png",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\lion_bump.png#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall5_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall5_3_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\spnza_bricks_a_spec.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\spnza_bricks_a_spec.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech04_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech04_2_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech07_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech07_2_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_plant.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\vase_plant.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\chain_texture.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\chain_texture.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_3_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_flagpole_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_flagpole_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_St_kp-bump.jpg",
+        "texture_type": 0,
+        "linear": true,
+        "fromHeight": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_St_kp-bump.jpg#normalFromHeight"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tlight08_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight08_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.JPG",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.JPG"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/plat_top1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/plat_top1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech11_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech11_2_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech04_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech04_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/sfloor4_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sfloor4_2_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/sliptopsd_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sliptopsd_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/twall1_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall1_1_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_curtain_green_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_curtain_green_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_fabric_blue_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_fabric_blue_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.jpg",
+        "texture_type": 0,
+        "linear": true,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.jpg#linear"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_1_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/ecop1_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ecop1_1_baseColor.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_a_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_column_a_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_curtain_blue_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_curtain_blue_diff.png"
+      },
+      {
+        "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_thorn_diff.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\textures\\sponza_thorn_diff.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/0basebtn_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0basebtn_baseColor.png"
+      },
+      {
+        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_9_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_9_baseColor.png"
+      }
+    ],
+    "models": [
+      {
+        "assetKey": "assets/meshes/felix_loaf/scene.gltf",
+        "path": "assets/meshes/felix_loaf/scene.gltf"
+      },
+      {
+        "assetKey": "assets/meshes/quake_slipgate_complex/scene.gltf",
+        "path": "assets/meshes/quake_slipgate_complex/scene.gltf"
+      },
+      {
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\sponza.obj",
+        "path": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\sponza\\sponza.obj"
+      },
+      {
+        "assetKey": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sponza.obj",
+        "path": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sponza.obj"
+      }
+    ]
+  },
+  "entities": [
+    {
+      "id": 0,
+      "components": {}
+    },
+    {
+      "id": 1,
+      "components": {
+        "Cubemap": {
+          "texture0": {
+            "location": "assets/skybox/right.jpg",
+            "texture_type": 2,
+            "face": 0,
+            "minFilter": 9987,
+            "magFilter": 9729,
+            "wrapS": 10497,
+            "wrapT": 10497
+          },
+          "texture1": {
+            "location": "assets/skybox/left.jpg",
+            "texture_type": 2,
+            "face": 1,
+            "minFilter": 9987,
+            "magFilter": 9729,
+            "wrapS": 10497,
+            "wrapT": 10497
+          },
+          "texture2": {
+            "location": "assets/skybox/top.jpg",
+            "texture_type": 2,
+            "face": 2,
+            "minFilter": 9987,
+            "magFilter": 9729,
+            "wrapS": 10497,
+            "wrapT": 10497
+          },
+          "texture3": {
+            "location": "assets/skybox/bottom.jpg",
+            "texture_type": 2,
+            "face": 3,
+            "minFilter": 9987,
+            "magFilter": 9729,
+            "wrapS": 10497,
+            "wrapT": 10497
+          },
+          "texture4": {
+            "location": "assets/skybox/front.jpg",
+            "texture_type": 2,
+            "face": 4,
+            "minFilter": 9987,
+            "magFilter": 9729,
+            "wrapS": 10497,
+            "wrapT": 10497
+          },
+          "texture5": {
+            "location": "assets/skybox/back.jpg",
+            "texture_type": 2,
+            "face": 5,
+            "minFilter": 9987,
+            "magFilter": 9729,
+            "wrapS": 10497,
+            "wrapT": 10497
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "components": {}
+    },
+    {
+      "id": 3,
+      "components": {}
+    },
+    {
+      "id": 4,
+      "components": {}
+    },
+    {
+      "id": 5,
+      "components": {
+        "Collider": {
+          "shape": "MESH",
+          "halfExtents": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "radius": 0.5,
+          "height": 1.0,
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "friction": 0.5,
+          "restitution": 0.0
+        },
+        "Model": {
+          "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sponza.obj",
+          "meshMaterials": [
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "normal": "none",
+                "shininess": 19.999998
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_ST_KP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_St_kp-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\X01_ST.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": "none",
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.145098,
+                  "y": 0.145098,
+                  "z": 0.145098
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 1.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_STUB-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_ST_KP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_St_kp-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\RELJEF.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\reljef-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\X01_ST.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": "none",
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.145098,
+                  "y": 0.145098,
+                  "z": 0.145098
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-stup.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 1.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\00_SKAP.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_ST_KP.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_St_kp-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\01_S_BA.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\SP_LUK.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\sp_luk-bump.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 19.999998
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\KAMEN-bump.jpg",
+                  "texture_type": 0,
+                  "linear": true,
+                  "fromHeight": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\PROZOR1.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 50.0
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KO.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KO.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 19.999998
+              }
+            ],
+            [
+              {
+                "name": "entity5",
+                "ambient": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "z": 0.0
+                },
+                "diffuse": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+                  "texture_type": 0,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "normal": {
+                  "location": "I:\\Programming\\Java\\latte\\src\\main\\resources\\meshes\\dabrovnic\\VRATA_KR.JPG",
+                  "texture_type": 0,
+                  "linear": true,
+                  "minFilter": 9987,
+                  "magFilter": 9729,
+                  "wrapS": 10497,
+                  "wrapT": 10497
+                },
+                "shininess": 19.999998
+              }
+            ]
+          ]
+        },
+        "Transform": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "components": {}
+    },
+    {
+      "id": 7,
+      "components": {}
+    },
+    {
+      "id": 8,
+      "components": {
+        "Script": {
+          "scriptName": "Script",
+          "source": "local RADIUS \u003d 4.0       -- orbit radius\nlocal SPEED \u003d 1.5        -- radians per second\nlocal TRAIL_DELAY \u003d 0.4  -- seconds each follower lags behind the one in front\n\nlocal transform, mesh   -- this entity\u0027s components (filled in OnStart)\nlocal center             -- where the orbit is centred\nlocal followers \u003d {}\nlocal elapsed \u003d 0\n\nfunction OnStart()\n    -- addComponent hands back the existing component if the entity already has one.\n    transform \u003d self:addComponent(\"Transform\")\n\ttransform:getPosition():set(vec3(15.06, 2.63, -4.435))\n    -- getPosition() is the live position; copy() it or `center` would move with us.\n    -- Do this BEFORE adding the light: adding a light currently resets the Transform to (0,0,0).\n    center \u003d transform:getPosition():copy()\n    mesh \u003d self:addComponent(\"Model\")\n    mesh:loadFromFile(\"I:/Programming/Java/latte/src/main/resources/meshes/felix_loaf/scene.gltf\")\n    \n\nend\n\nfunction OnUpdate(dt)\n    elapsed \u003d elapsed + dt\n    \n\tlocal rot \u003d transform:getRotation():copy()\n\ttransform:getRotation():set(vec3(\n\t\tmath.sin(1)* elapsed,\n\t\tmath.sin(-90)* elapsed * 100,\n\t\tmath.sin(3)*elapsed * 100\n\t))\n\nend",
+          "location": "assets/scripts/demo/MovingLighht.lua"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "components": {}
+    },
+    {
+      "id": 10,
+      "components": {}
+    },
+    {
+      "id": 11,
+      "components": {}
+    },
+    {
+      "id": 12,
+      "components": {}
+    },
+    {
+      "id": 13,
+      "components": {}
+    },
+    {
+      "id": 14,
+      "components": {}
+    },
+    {
+      "id": 15,
+      "components": {}
+    },
+    {
+      "id": 16,
+      "components": {}
+    },
+    {
+      "id": 17,
+      "components": {}
+    },
+    {
+      "id": 18,
+      "components": {}
+    },
+    {
+      "id": 19,
+      "components": {}
+    },
+    {
+      "id": 20,
+      "components": {}
+    },
+    {
+      "id": 21,
+      "components": {}
+    },
+    {
+      "id": 22,
+      "components": {}
+    },
+    {
+      "id": 23,
+      "components": {}
+    },
+    {
+      "id": 24,
+      "components": {
+        "DirectionalLightSource": {
+          "direction": {
+            "x": -0.35777086,
+            "y": -0.8944272,
+            "z": -0.2683282
+          },
+          "ambient": {
+            "x": 0.17156863,
+            "y": 0.17156863,
+            "z": 0.17156863
+          },
+          "diffuse": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          },
+          "specular": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.5
+          }
+        },
+        "Transform": {
+          "position": {
+            "x": 0.4918866,
+            "y": 0.80602,
+            "z": -0.14551842
+          },
+          "rotation": {
+            "x": -63.434948,
+            "y": -143.1301,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      }
+    },
+    {
+      "id": 25,
+      "components": {}
+    },
+    {
+      "id": 26,
+      "components": {
+        "ControllableCamera": {
+          "width": 987,
+          "height": 588,
+          "fov": 73.0,
+          "speed": 5.0,
+          "sensitivity": 0.1,
+          "transform": {
+            "position": {
+              "x": 11.147734,
+              "y": 6.561325,
+              "z": 2.3114974
+            },
+            "rotation": {
+              "x": -3.899826,
+              "y": -145.3487,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        },
+        "Script": {
+          "scriptName": "Script",
+          "source": "function OnStart() \n\tlocal cam \u003d self:getComponent(\"ControllableCamera\")\n\tcam:disableInput()\nend",
+          "location": "assets/scripts/camera_disabled.lua"
+        },
+        "Transform": {
+          "position": {
+            "x": 11.147734,
+            "y": 6.561325,
+            "z": 2.3114974
+          },
+          "rotation": {
+            "x": -3.899826,
+            "y": -145.3487,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        }
+      }
+    }
+  ]
+}

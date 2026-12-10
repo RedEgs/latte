@@ -5,13 +5,168 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>redegs.dev</groupId>
-    <artifactId>Latte</artifactId>
+    <artifactId>latte-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <!--
+        latte-core     engine + runtime APIs (no UI libraries)
+        latte-runtime  runs a project as a game        (redegs.runtime.GameLauncher)
+        latte-editor   the editor, built on Dear ImGui  (redegs.editor.EditorApp)
+    -->
+    <modules>
+        <module>latte-core</module>
+        <module>latte-runtime</module>
+        <module>latte-editor</module>
+    </modules>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- All third-party libraries live in jars/ (LWJGL 3.4.1 + Windows natives, imgui-java, JOML, Gson, LuaJ).
+             Resolved relative to each module. -->
+        <jars.dir>${project.basedir}/../jars</jars.dir>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>redegs.dev</groupId>
+                <artifactId>latte-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>redegs.dev</groupId>
+                <artifactId>latte-runtime</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>gson</artifactId>
+                <version>2.15.0</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/gson-2.15.0.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>joml</artifactId>
+                <version>1.10.9</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/joml-1.10.9.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>luaj-jse</artifactId>
+                <version>3.0.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/luaj-jse-3.0.1.jar</systemPath>
+            </dependency>
+            <!-- Jolt Physics (jolt-jni 8.0.0): Java API + Windows x64 native library (release, single precision) -->
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>jolt-jni</artifactId>
+                <version>8.0.0</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/jolt-jni-Windows64-8.0.0.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>jolt-jni-natives-windows</artifactId>
+                <version>8.0.0</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/jolt-jni-Windows64-8.0.0-ReleaseSp.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-glfw</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-glfw-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-glfw-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-glfw-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-opengl</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-opengl-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-opengl-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-opengl-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-assimp</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-assimp-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-assimp-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-assimp-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-tinyfd</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-tinyfd-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-tinyfd-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-tinyfd-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>imgui-java-binding</artifactId>
+                <version>1.92.7.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/imgui-java-binding-1.92.7.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>imgui-java-lwjgl3</artifactId>
+                <version>1.92.7.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/imgui-java-lwjgl3-1.92.7.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>imgui-java-natives-windows</artifactId>
+                <version>1.92.7.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/imgui-java-natives-windows-1.92.7.1.jar</systemPath>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 </project>

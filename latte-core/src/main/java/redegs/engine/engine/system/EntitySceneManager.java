@@ -72,6 +72,8 @@ public final class EntitySceneManager {
         Scene scene = sceneRegistry.getCurrentScene();
 
         if (scene != null) {
+            // Procedural meshes whose recipe changed are rebuilt first, so physics and rendering see the new shape.
+            redegs.engine.graphics.procedural.ProceduralMesh.syncAll(scene);
             // Fixed steps first (OnFixedUpdate, then physics), as many as the elapsed time covers, then the
             // per-frame OnUpdate. Physics-driven Transforms are shown blended between the last two steps.
             redegs.engine.physics.Physics.beginFrame(scene);
@@ -92,7 +94,9 @@ public final class EntitySceneManager {
             }
             redegs.engine.physics.Physics.endFrame(interpolationAlpha, steps);
 
+            redegs.engine.engine.system.script.ScriptManager.preUpdate(scene);   // OnEnable/OnDisable, input events
             scene.Update(delta_time, elapsed_time);
+            redegs.engine.engine.system.script.ScriptManager.lateUpdate(scene);
             if (renderSync != null) {
                 renderSync.sync(scene);
             }

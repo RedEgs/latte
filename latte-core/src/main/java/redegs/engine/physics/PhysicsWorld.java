@@ -65,7 +65,7 @@ public class PhysicsWorld {
     private final BodyFilter anyBody = new BodyFilter();
     private final ShapeFilter anyShape = new ShapeFilter();
     private final ExtendedUpdateSettings characterUpdate = new ExtendedUpdateSettings();
-    private final Vector3f gravity = new Vector3f(0, DEFAULT_GRAVITY, 0);
+    private final Vector3f gravity = Physics.getDefaultGravity();
 
     private final Map<Collider, BodyRecord> colliders = new IdentityHashMap<>();
     private final Map<CharacterController, CharacterRecord> characters = new IdentityHashMap<>();
@@ -144,12 +144,69 @@ public class PhysicsWorld {
         jobSystem = new JobSystemThreadPool(2048, 8, threads);
         bodies = system.getBodyInterface();
 
+        system.setContactListener(contactListener);
         movingBroadPhaseFilter = system.getDefaultBroadPhaseLayerFilter(LAYER_MOVING);
         movingLayerFilter = system.getDefaultLayerFilter(LAYER_MOVING);
     }
 
     Scene scene() {
         return scene;
+    }
+
+    // ------------------------------------------------------------------
+    // Contacts (for OnCollisionEnter/Exit and OnTriggerEnter/Exit)
+    // ------------------------------------------------------------------
+
+    /** What Jolt reported during a step. Jolt calls the listener from its worker threads. */
+    private record ContactEvent(boolean added, int bodyA, int bodyB, int entityA, int entityB, boolean sensor,
+                                float nx, float ny, float nz) {}
+
+    private final java.util.concurrent.ConcurrentLinkedQueue<ContactEvent> contactEvents = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    /** Body pairs touching right now (Jolt reports each touching sub-shape pair, so they're counted). */
+    private static final class Touch {
+        final int entityA, entityB;
+        final boolean sensor;
+        int count;
+        Touch(int a, int b, boolean sensor) { entityA = a; entityB = b; this.sensor = sensor; }
+    }
+    private final Map<Long, Touch> touching = new java.util.HashMap<>();
+
+    private final CustomContactListener contactListener = new CustomContactListener() {
+        @Override
+        public void onContactAdded(long body1Va, long body2Va, long manifoldVa, long settingsVa) {
+            Body a = new Body(body1Va), b = new Body(body2Va);
+            Vec3 n = new ContactManifold(manifoldVa).getWorldSpaceNormal();   // from a towards b
+            contactEvents.add(new ContactEvent(true, a.getId(), b.getId(), (int) a.getUserData(), (int) b.getUserData(),
+                    a.isSensor() || b.isSensor(), n.getX(), n.getY(), n.getZ()));
+        }
+
+        @Override
+        public void onContactRemoved(long pairVa) {
+            SubShapeIdPair pair = new SubShapeIdPair(pairVa);
+            contactEvents.add(new ContactEvent(false, pair.getBody1Id(), pair.getBody2Id(), 0, 0, false, 0, 0, 0));
+        }
+    };
+
+    /** After a step, on the main thread: turns Jolt's contacts into enter/exit calls for the two entities. */
+    private void dispatchContacts() {
+        ContactEvent next;
+        while ((next = contactEvents.poll()) != null) {
+            ContactEvent e = next;
+            long key = e.bodyA < e.bodyB ? ((long) e.bodyA << 32) | (e.bodyB & 0xffffffffL) : ((long) e.bodyB << 32) | (e.bodyA & 0xffffffffL);
+            if (e.added) {
+                Touch t = touching.computeIfAbsent(key, k -> new Touch(e.entityA, e.entityB, e.sensor));
+                if (t.count++ == 0) {
+                    redegs.engine.engine.system.script.ScriptManager.onContact(t.entityA, t.entityB, t.sensor, true,
+                            new Vector3f(e.nx, e.ny, e.nz));
+                }
+            } else {
+                Touch t = touching.get(key);
+                if (t == null || --t.count > 0) continue;
+                touching.remove(key);
+                redegs.engine.engine.system.script.ScriptManager.onContact(t.entityA, t.entityB, t.sensor, false, null);
+            }
+        }
     }
 
     // ------------------------------------------------------------------
@@ -165,6 +222,7 @@ public class PhysicsWorld {
         system.update(dt, steps, tempAllocator, jobSystem);
 
         writeBackDynamicBodies();
+        dispatchContacts();
     }
 
     /** Creates/rebuilds/removes bodies to match the scene, and pushes Transform changes into Jolt. */
@@ -330,6 +388,10 @@ public class PhysicsWorld {
         bcs.setFriction(c.friction);
         bcs.setRestitution(c.restitution);
         bcs.setUserData(entity);
+        if (c.isTrigger) {
+            bcs.setIsSensor(true);
+            bcs.setCollideKinematicVsNonDynamic(true);   // also notice kinematic bodies and characters
+        }
         if (rb != null) {
             bcs.setGravityFactor(rb.gravityFactor);
             bcs.setLinearDamping(rb.linearDamping);
@@ -407,7 +469,7 @@ public class PhysicsWorld {
         }
         List<Mesh> meshes = model.getMeshes();
         int total = 0;
-        for (Mesh mesh : meshes) total += mesh.getVertices().size();
+        for (Mesh mesh : meshes) total += mesh.getVertexCount();
 
         // Size the list once: VertexList.pushBack reallocates and copies the whole buffer on every call,
         // which made a big map's collider take minutes to build.
@@ -417,10 +479,10 @@ public class PhysicsWorld {
         Vector3f origin = model.getOriginOffset();
         int base = 0;
         for (Mesh mesh : meshes) {
-            List<Vertex> verts = mesh.getVertices();
-            for (int i = 0; i < verts.size(); i++) {
-                Vertex p = verts.get(i);
-                vertices.set(base + i, (p.x() + origin.x) * s.x, (p.y() + origin.y) * s.y, (p.z() + origin.z) * s.z);
+            float[] p = mesh.getPositions();
+            int count = mesh.getVertexCount();
+            for (int i = 0; i < count; i++) {
+                vertices.set(base + i, (p[i * 3] + origin.x) * s.x, (p[i * 3 + 1] + origin.y) * s.y, (p[i * 3 + 2] + origin.z) * s.z);
             }
             IntBuffer idx = mesh.getIndices();
             if (idx != null) {
@@ -428,11 +490,11 @@ public class PhysicsWorld {
                     triangles.pushBack(new IndexedTriangle(base + idx.get(i), base + idx.get(i + 1), base + idx.get(i + 2)));
                 }
             } else {
-                for (int i = 0; i + 2 < verts.size(); i += 3) {
+                for (int i = 0; i + 2 < count; i += 3) {
                     triangles.pushBack(new IndexedTriangle(base + i, base + i + 1, base + i + 2));
                 }
             }
-            base += verts.size();
+            base += count;
         }
         if (triangles.size() == 0) {
             System.err.println("(Physics) Entity " + c.getEntity() + ": MESH collider model has no triangles");
@@ -451,13 +513,13 @@ public class PhysicsWorld {
         }
         List<Mesh> meshes = model.getMeshes();
         int total = 0;
-        for (Mesh mesh : meshes) total += mesh.getVertices().size();
+        for (Mesh mesh : meshes) total += mesh.getVertexCount();
         List<Vec3> points = new ArrayList<>(total);
         Vector3f origin = model.getOriginOffset();
         for (Mesh mesh : meshes) {
-            for (Vertex v : mesh.getVertices()) {
-                Vertex p = v;
-                points.add(new Vec3((p.x() + origin.x) * s.x, (p.y() + origin.y) * s.y, (p.z() + origin.z) * s.z));
+            float[] p = mesh.getPositions();
+            for (int i = 0; i + 2 < p.length; i += 3) {
+                points.add(new Vec3((p[i] + origin.x) * s.x, (p[i + 1] + origin.y) * s.y, (p[i + 2] + origin.z) * s.z));
             }
         }
         if (points.size() < 4) {

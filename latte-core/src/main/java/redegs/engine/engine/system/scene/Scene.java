@@ -145,6 +145,29 @@ public class Scene {
         return id;
     }
 
+    /**
+     * Brings back an entity under its old id (undoing a delete), or creates it with that id if it was
+     * never used. Its name, tags and components start empty. Returns false if it is still alive.
+     */
+    public boolean reviveEntity(int id) {
+        if (id < 0) throw new IllegalArgumentException("Negative entity id " + id);
+        EntityInfo old = info(id);
+        if (old != null && !old.destroyed) return false;
+        if (old != null && !old.removed) flushDestroyed();
+        record(id);
+        next_entity = Math.max(next_entity, id + 1);
+        return true;
+    }
+
+    /** Destroys just this entity, not its children (undo restores children separately). Editor use, not during play. */
+    public void destroyEntityOnly(int entity) {
+        EntityInfo info = info(entity);
+        if (info == null || info.destroyed) return;
+        info.destroyed = true;
+        pendingDestroy.add(entity);
+        flushDestroyed();
+    }
+
     private EntityInfo record(int id) {
         while (entities.size() <= id) entities.add(null);
         EntityInfo info = new EntityInfo(id);

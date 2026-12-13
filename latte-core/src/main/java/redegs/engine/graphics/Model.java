@@ -132,6 +132,20 @@ public class Model extends Component {
         }
     }
 
+    @Override
+    public void restore(JsonObject data) {
+        String newLocation = data.has("location") && !data.get("location").isJsonNull()
+                ? Project.resolve(data.get("location").getAsString()) : null;
+        if (newLocation == null || !newLocation.equals(location)) {
+            Load(data);   // a different file: load it
+            return;
+        }
+        // Same file: the meshes stay, only the materials go back.
+        if (data.has("meshMaterials") && data.get("meshMaterials").isJsonArray()) {
+            loadMaterialOverrides(data.getAsJsonArray("meshMaterials"));
+        }
+    }
+
     public void Draw(Shader shader) {
         updateModelMatrix();
         shader.setUniformMat4("model", getModelMatrix());
@@ -187,10 +201,11 @@ public class Model extends Component {
         int totalVertices = 0;
 
         for (Mesh mesh : meshes) {
-            for (Vertex v : mesh.getVertices()) {
-                sum.x += v.x();
-                sum.y += v.y();
-                sum.z += v.z();
+            float[] p = mesh.getPositions();
+            for (int i = 0; i + 2 < p.length; i += 3) {
+                sum.x += p[i];
+                sum.y += p[i + 1];
+                sum.z += p[i + 2];
                 totalVertices++;
             }
         }
@@ -211,15 +226,9 @@ public class Model extends Component {
         Vector3f min = new Vector3f(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE);
         Vector3f max = new Vector3f(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE);
 
-        for (Mesh mesh : meshes) {
-            for (Vertex v : mesh.getVertices()) {
-                float x = v.x();
-                float y = v.y();
-                float z = v.z();
-
-                min.min(new Vector3f(x, y, z));
-                max.max(new Vector3f(x, y, z));
-            }
+        for (Mesh mesh : meshes) {   // each mesh already knows its bounds
+            min.min(mesh.getBoundsMin());
+            max.max(mesh.getBoundsMax());
         }
 
         cachedBoundingBox = new BoundingBox(min, max, entity);
@@ -316,7 +325,7 @@ public class Model extends Component {
                 Material loaded = mesh.materials.get(materialIndex);
                 Material saved = Material.fromJson(materialJson, entity, fallbackName);
                 // Saves from before normal maps have no "normal" entry: keep the one from the model file.
-                if (!materialJson.has("normal") && loaded != null && loaded.normal != null) {
+                if (!materialJson.has("normal") && !materialJson.has("file") && loaded != null && loaded.normal != null) {
                     saved.normal = loaded.normal;
                 }
                 mesh.materials.set(materialIndex, saved);
@@ -328,6 +337,19 @@ public class Model extends Component {
         this.meshes.add(mesh);
         invalidateBoundingBox();
         computeBoundingBox();
+    }
+
+    /**
+     * Replaces the meshes (e.g. with generated ones). The model doesn't own them: whoever made them frees
+     * them. Colliders built from this model's triangles are rebuilt.
+     */
+    public void setMeshes(List<Mesh> meshes) {
+        this.meshes.clear();
+        this.meshes.addAll(meshes);
+        invalidateBoundingBox();
+        computeBoundingBox();
+        redegs.engine.physics.Collider collider = entityGet(redegs.engine.physics.Collider.class);
+        if (collider != null) collider.geometryChanged();
     }
 
     public List<Mesh> getMeshes() {

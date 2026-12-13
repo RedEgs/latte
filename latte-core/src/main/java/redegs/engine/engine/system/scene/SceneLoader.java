@@ -69,24 +69,58 @@ public class SceneLoader {
      */
     public Scene fromJson(JsonObject root, boolean reloadAssets) {
         Scene scene = new Scene();
+        for (Step step : loadSteps(root, scene, reloadAssets)) step.run().run();
+        return scene;
+    }
 
+    /** One piece of building a scene. {@code label} says what it is (shown while loading). */
+    public record Step(String label, Runnable run) {}
+
+    /**
+     * {@link #fromJson} as many small steps (one per asset and per entity), to be run in order on the GL
+     * thread, possibly over several frames (see {@link SceneLoading}). The first step clears the asset table
+     * when {@code reloadAssets}.
+     */
+    public List<Step> loadSteps(JsonObject root, Scene scene, boolean reloadAssets) {
+        List<Step> steps = new ArrayList<>();
         if (reloadAssets) {
-            AssetManager.clear();
+            steps.add(new Step("Clearing old assets", AssetManager::clear));
             if (root.has("assets") && root.get("assets").isJsonObject()) {
-                AssetManager.Load(root.getAsJsonObject("assets"));
+                List<Runnable> assetSteps = new ArrayList<>();
+                AssetManager.loadSteps(root.getAsJsonObject("assets"), assetSteps);
+                for (int i = 0; i < assetSteps.size(); i++) {
+                    steps.add(new Step(String.format("Loading assets (%d/%d)", i + 1, assetSteps.size()), assetSteps.get(i)));
+                }
             }
         }
-
-        if (!root.has("entities")) return scene;
+        if (!root.has("entities")) return steps;
 
         EntitySceneManager esm = EntitySceneManager.getInstance();
-        esm.beginLoading(scene);
-        try {
-            loadEntities(root, scene);
-        } finally {
-            esm.endLoading();
+        int version = root.has("version") ? root.get("version").getAsInt() : 1;
+        List<Integer> deletedSlots = new ArrayList<>();
+        JsonArray entities = root.getAsJsonArray("entities");
+        for (int i = 0; i < entities.size(); i++) {
+            JsonObject eo = entities.get(i).getAsJsonObject();
+            String label = String.format("Creating entities (%d/%d)", i + 1, entities.size());
+            steps.add(new Step(label, () -> {
+                esm.beginLoading(scene);
+                try {
+                    loadEntity(scene, eo, version, deletedSlots);
+                } finally {
+                    esm.endLoading();
+                }
+            }));
         }
-        return scene;
+        steps.add(new Step("Finishing", () -> {
+            esm.beginLoading(scene);
+            try {
+                for (int id : deletedSlots) scene.destroyEntity(id);
+                scene.flushDestroyed();
+            } finally {
+                esm.endLoading();
+            }
+        }));
+        return steps;
     }
 
     /** One entry of a scene's "entities": id, name/active/tags (only when set) and components. */
@@ -146,29 +180,77 @@ public class SceneLoader {
         }
     }
 
-    private void loadEntities(JsonObject root, Scene scene) {
-        int version = root.has("version") ? root.get("version").getAsInt() : 1;
-        List<Integer> deletedSlots = new ArrayList<>();
-        for (JsonElement el : root.getAsJsonArray("entities")) {
-            JsonObject eo = el.getAsJsonObject();
-            JsonObject comps = eo.getAsJsonObject("components");
-            int entity;
-            if (version >= 2) {
-                // Ids are kept: parents and scripts refer to entities by id.
-                entity = scene.createEntityWithId(eo.get("id").getAsInt());
-                applyEntityInfo(scene, entity, eo);
-            } else {
-                // Old files list every id in order; ones without components were deleted entities.
-                entity = scene.createEntity();
-                if (comps == null || comps.isEmpty()) {
-                    deletedSlots.add(entity);
-                    continue;
+    /**
+     * Puts entity {@code id} into the state {@code entry} describes (from {@link #entityEntryToJson}), or
+     * deletes it when {@code entry} is null: undo/redo. The id is kept. Components that are already as
+     * described are left alone; changed ones are updated in place ({@link Component#restore}); missing
+     * ones are created and extra ones removed. Children aren't touched.
+     */
+    public void restoreEntity(Scene scene, int id, JsonObject entry) {
+        if (entry == null) {
+            scene.destroyEntityOnly(id);
+            return;
+        }
+        EntitySceneManager esm = EntitySceneManager.getInstance();
+        esm.beginLoading(scene);
+        try {
+            if (!scene.isAlive(id)) scene.reviveEntity(id);
+            EntityInfo info = scene.getEntityInfo(id);
+            info.setName(entry.has("name") && entry.get("name").isJsonPrimitive() ? entry.get("name").getAsString() : null);
+            info.setActive(!entry.has("active") || entry.get("active").getAsBoolean());
+            List<String> tags = new ArrayList<>();
+            if (entry.has("tags") && entry.get("tags").isJsonArray()) {
+                for (JsonElement t : entry.getAsJsonArray("tags")) if (t.isJsonPrimitive()) tags.add(t.getAsString());
+            }
+            info.setTags(tags);
+
+            JsonObject comps = entry.has("components") && entry.get("components").isJsonObject()
+                    ? entry.getAsJsonObject("components") : new JsonObject();
+            // Remove the components that shouldn't be there.
+            for (Object o : new ArrayList<>(scene.getComponents(id))) {
+                if (o instanceof Component c && !comps.has(c.getClass().getSimpleName())) {
+                    c.OnDelete();
+                    c.releaseResources();
+                    scene.removeComponent(id, c.getClass());
                 }
             }
-            if (comps != null) loadComponents(scene, entity, comps);
+            // Update or add the rest (Transform first: others look it up).
+            List<String> names = new ArrayList<>(comps.keySet());
+            names.sort((a, b) -> a.equals("Transform") ? -1 : b.equals("Transform") ? 1 : 0);
+            for (String name : names) {
+                Class<? extends Component> clazz = resolve(name);
+                if (clazz == null || !comps.get(name).isJsonObject()) continue;
+                JsonObject data = comps.getAsJsonObject(name);
+                Component existing = (Component) scene.getComponent(id, clazz);
+                if (existing != null) {
+                    if (!existing.Save().equals(data)) existing.restore(data);
+                } else {
+                    Component c = instantiate(clazz, id);
+                    c.Load(data);
+                    scene.addComponent(id, c);
+                }
+            }
+        } finally {
+            esm.endLoading();
         }
-        for (int id : deletedSlots) scene.destroyEntity(id);
-        scene.flushDestroyed();
+    }
+
+    private void loadEntity(Scene scene, JsonObject eo, int version, List<Integer> deletedSlots) {
+        JsonObject comps = eo.getAsJsonObject("components");
+        int entity;
+        if (version >= 2) {
+            // Ids are kept: parents and scripts refer to entities by id.
+            entity = scene.createEntityWithId(eo.get("id").getAsInt());
+            applyEntityInfo(scene, entity, eo);
+        } else {
+            // Old files list every id in order; ones without components were deleted entities.
+            entity = scene.createEntity();
+            if (comps == null || comps.isEmpty()) {
+                deletedSlots.add(entity);
+                return;
+            }
+        }
+        if (comps != null) loadComponents(scene, entity, comps);
     }
 
     private void loadComponents(Scene scene, int entity, JsonObject comps) {

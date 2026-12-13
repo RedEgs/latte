@@ -13,13 +13,20 @@ import java.util.List;
  * the garbage collector must scan, which caused long GC pauses.)
  */
 public class Vertex {
-    /** Floats per vertex in the interleaved GPU layout: position 3 + normal 3 + uv 2 + tangent 3 + bitangent 3. */
-    public static final int FLOATS = 14;
+    /**
+     * Floats per vertex in the interleaved GPU layout: position 3 + normal 3 + uv 2 + tangent 3 + bitangent 3
+     * + colour 4 (shader attribute location 5; white unless a mesh sets it).
+     */
+    public static final int FLOATS = 18;
     public static final int STRIDE_BYTES = FLOATS * Float.BYTES;
-    private static final int POSITION = 0, NORMAL = 3, UV = 6, TANGENT = 8, BITANGENT = 11;
+    public static final int POSITION = 0, NORMAL = 3, UV = 6, TANGENT = 8, BITANGENT = 11, COLOR = 14;
 
-    /** position, normal, uv, tangent, bitangent */
+    /** position, normal, uv, tangent, bitangent, colour */
     public final float[] data = new float[FLOATS];
+
+    public Vertex() {
+        data[COLOR] = data[COLOR + 1] = data[COLOR + 2] = data[COLOR + 3] = 1f;
+    }
 
     public static Vertex createVertex(float px, float py, float pz,
                                       float nx, float ny, float nz,
@@ -54,9 +61,21 @@ public class Vertex {
     public Vector3f getNormal(Vector3f dest) { return dest.set(data[NORMAL], data[NORMAL + 1], data[NORMAL + 2]); }
     public Vector2f getUV(Vector2f dest) { return dest.set(data[UV], data[UV + 1]); }
 
-    /** This vertex's 14 floats (heap buffer). */
+    public Vertex setColor(float r, float g, float b, float a) {
+        data[COLOR] = r; data[COLOR + 1] = g; data[COLOR + 2] = b; data[COLOR + 3] = a;
+        return this;
+    }
+
+    /** This vertex's floats (heap buffer). */
     public FloatBuffer toFloatBufferInterleaved() {
         return FloatBuffer.wrap(data.clone());
+    }
+
+    /** Positions only, x y z per vertex. */
+    public static float[] positionsOf(List<Vertex> vertices) {
+        float[] p = new float[vertices.size() * 3];
+        for (int i = 0; i < vertices.size(); i++) System.arraycopy(vertices.get(i).data, POSITION, p, i * 3, 3);
+        return p;
     }
 
     /**

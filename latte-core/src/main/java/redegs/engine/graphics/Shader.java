@@ -61,6 +61,66 @@ public class Shader {
 
     }
 
+    private Shader(int programId) {
+        this.id = programId;
+    }
+
+    /** A shader that failed to compile or link: {@link #getMessage()} is the driver's log. */
+    public static final class CompileException extends Exception {
+        public final String stage;
+
+        public CompileException(String stage, String log) {
+            super(log);
+            this.stage = stage;
+        }
+    }
+
+    /**
+     * Compiles and links a program, throwing (with the driver's log) instead of printing on failure.
+     * GL thread only.
+     */
+    public static Shader compile(String fragment_source, String vertex_source) throws CompileException {
+        int vs = compileStage(GL_VERTEX_SHADER, vertex_source, "vertex");
+        int fs;
+        try {
+            fs = compileStage(GL_FRAGMENT_SHADER, fragment_source, "fragment");
+        } catch (CompileException e) {
+            glDeleteShader(vs);
+            throw e;
+        }
+        int program = glCreateProgram();
+        glAttachShader(program, vs);
+        glAttachShader(program, fs);
+        glLinkProgram(program);
+        glDeleteShader(vs);
+        glDeleteShader(fs);
+        if (glGetProgrami(program, GL_LINK_STATUS) == GL_FALSE) {
+            String log = glGetProgramInfoLog(program, glGetProgrami(program, GL_INFO_LOG_LENGTH));
+            glDeleteProgram(program);
+            throw new CompileException("link", log);
+        }
+        return new Shader(program);
+    }
+
+    private static int compileStage(int type, String source, String stage) throws CompileException {
+        int id = glCreateShader(type);
+        glShaderSource(id, source);
+        glCompileShader(id);
+        if (glGetShaderi(id, GL_COMPILE_STATUS) == GL_FALSE) {
+            String log = glGetShaderInfoLog(id, glGetShaderi(id, GL_INFO_LOG_LENGTH));
+            glDeleteShader(id);
+            throw new CompileException(stage, log);
+        }
+        return id;
+    }
+
+    /** Frees the GL program. The shader must not be used afterwards. */
+    public void destroy() {
+        if (id != 0) glDeleteProgram(id);
+        id = 0;
+        locations.clear();
+    }
+
     public void use() {
         glUseProgram(this.id);
     }
@@ -439,7 +499,9 @@ public class Shader {
     
         gPosition = vec4(FragPos, max(material.shininess, 1.0)); // world-space position + shininess
         
-        vec3 n = useNormalMap == 1 ? texture(material.normal, TexCoords).rgb * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+        // Only x and y are read (z is rebuilt), so normal maps can be stored as two-channel BC5.
+        vec2 nxy = texture(material.normal, TexCoords).rg * 2.0 - 1.0;
+        vec3 n = useNormalMap == 1 ? vec3(nxy, sqrt(max(1.0 - dot(nxy, nxy), 0.0))) : vec3(0.0, 0.0, 1.0);
         gNormal = normalize(TBN * n);
         // The smooth surface normal: SSAO and shadow offsets use this, so normal-map detail doesn't make them shimmer.
         gGeomNormal = normalize(Normal);

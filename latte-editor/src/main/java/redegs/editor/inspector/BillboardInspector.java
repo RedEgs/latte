@@ -29,7 +29,7 @@ public class BillboardInspector extends ComponentInspector<Billboard> {
         if (ImGui.button("Load image ...")) {
             String path = FileDialogs.openFile("Select image file...", FileDialogs.assetDirectory("textures"),
                     new String[]{"*.png", "*.jpg", "*.jpeg"}, "Image files");
-            if (!FileDialogs.cancelled(path)) b.setTexture(new Texture(path));
+            if (!FileDialogs.cancelled(path)) b.setTexture(new Texture(redegs.editor.ProjectImport.file(path)));
         }
 
         if (b.getTexture() != null && ImGui.treeNode("Texture details")) {

@@ -21,6 +21,7 @@ public class DirectionalLightInspector extends ComponentInspector<DirectionalLig
             ImGui.textDisabled("Ambient is unused: the skybox lights the scene (View > Sky lighting).");
         Widgets.color3("Diffuse", l.diffuse);
         Widgets.color3("Specular", l.specular);
+        l.isStatic = Widgets.lightMobility(l.isStatic);
         TransformInspector.drawOwned(ctx, l.getEntity(), l.getTransform(), l.ownsTransform());
     }
 }

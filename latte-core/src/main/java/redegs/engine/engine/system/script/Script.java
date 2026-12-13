@@ -4,6 +4,7 @@ import redegs.engine.engine.system.project.Project;
 import com.google.gson.JsonObject;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
+import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.jse.JsePlatform;
 import redegs.Engine;
@@ -26,9 +27,37 @@ public class Script extends Component {
     protected LuaValue fnOnStart = LuaValue.NIL;
     protected LuaValue fnOnFixedUpdate = LuaValue.NIL;
     protected LuaValue fnOnUpdate = LuaValue.NIL;
-    protected LuaValue fnOnDelete;
-    protected LuaValue fnOnDraw;
-    protected LuaValue fnOnQuit;
+    /** The engine callbacks ({@link ScriptAPI#CALLBACKS}) this script defines, by name. */
+    private final java.util.Map<String, LuaValue> callbacks = new java.util.HashMap<>();
+
+    /** Whether the entity was active last frame (for OnEnable/OnDisable). Managed by ScriptManager. */
+    boolean wasActive;
+    /** Seconds this script has been updated for (paused while its entity is switched off). */
+    private double clock;
+
+    /** A coroutine started with start(fn); resumed by the script's update once what it waits for is done. */
+    private static final class Co {
+        final org.luaj.vm2.LuaThread thread;
+        final LuaValue handle;
+        double wakeAt;          // waiting for clock >= wakeAt
+        int frames;             // or for this many more frames
+        LuaValue until;         // or until this returns true
+        Object[] stack;         // its line-hook frames while suspended
+        boolean done;
+        Co(org.luaj.vm2.LuaThread thread, LuaValue handle) { this.thread = thread; this.handle = handle; }
+    }
+    private final java.util.List<Co> coroutines = new java.util.ArrayList<>();
+    private Co running;   // the coroutine being resumed right now
+
+    /** after(seconds, fn) / every(seconds, fn). */
+    private static final class Timer {
+        final LuaValue fn;
+        double at;
+        final double interval;   // 0 = once
+        boolean cancelled;
+        Timer(LuaValue fn, double at, double interval) { this.fn = fn; this.at = at; this.interval = interval; }
+    }
+    private final java.util.List<Timer> timers = new java.util.ArrayList<>();
 
     protected boolean loaded = false;   // built (top-level code ran) and ready to start
     protected boolean started = false;  // OnStart has been called for the current build
@@ -126,9 +155,13 @@ public class Script extends Component {
             LuaValue chunk = globals.load(source, "@" + getChunkName());
             chunk.call();
 
-            fnOnStart = globals.get("OnStart");
-            fnOnUpdate = globals.get("OnUpdate");
-            fnOnFixedUpdate = globals.get("OnFixedUpdate");
+            for (String name : ScriptAPI.CALLBACKS) {
+                LuaValue fn = globals.get(name);
+                if (fn.isfunction()) callbacks.put(name, fn);
+            }
+            fnOnStart = callbacks.getOrDefault("OnStart", LuaValue.NIL);
+            fnOnUpdate = callbacks.getOrDefault("OnUpdate", LuaValue.NIL);
+            fnOnFixedUpdate = callbacks.getOrDefault("OnFixedUpdate", LuaValue.NIL);
             loaded = true;
             return null;
         } catch (LuaError e) {
@@ -146,6 +179,13 @@ public class Script extends Component {
         fnOnStart = LuaValue.NIL;
         fnOnUpdate = LuaValue.NIL;
         fnOnFixedUpdate = LuaValue.NIL;
+        callbacks.clear();
+        coroutines.clear();
+        timers.clear();
+        running = null;
+        clock = 0;
+        wasActive = false;
+        ScriptAPI.removeListeners(this);
     }
 
     /** Re-read the file so the editor's "Load" button and saved scenes see what was actually built. */
@@ -191,15 +231,162 @@ public class Script extends Component {
     }
 
     /** Calls a Lua callback; an error disables this script (until rebuilt) instead of crashing the game loop. */
-    private void invoke(LuaValue fn, String phase, LuaValue arg) {
+    private void invoke(LuaValue fn, String phase, org.luaj.vm2.Varargs args) {
         if (fn == null || fn.isnil()) return;
         if (hook != null) hook.reset();
         try {
-            fn.call(arg);
+            fn.invoke(args);
         } catch (LuaError e) {
             fail(phase, e);
         } catch (RuntimeException e) {
             fail(phase, new LuaError(e));
+        }
+    }
+
+    /** True while play is on and this script built without errors (callbacks can run). */
+    public boolean isLive() {
+        return loaded && !errored && Engine.isPlaying();
+    }
+
+    /** True if the script defines this engine callback (e.g. "OnTriggerEnter"). */
+    public boolean has(String callback) {
+        return callbacks.containsKey(callback);
+    }
+
+    /** Calls an engine callback (one of {@link ScriptAPI#CALLBACKS}) if the script defines it. */
+    public void fire(String callback, LuaValue... args) {
+        LuaValue fn = callbacks.get(callback);
+        if (fn == null || !isLive()) return;
+        invoke(fn, callback, LuaValue.varargsOf(args));
+    }
+
+    /**
+     * Calls any function in the script by name (entity:send("Damage", 10) runs the script's Damage(10)).
+     * Returns false if it has no such function.
+     */
+    public boolean call(String function, org.luaj.vm2.Varargs args) {
+        if (!isLive()) return false;
+        LuaValue fn = globals.get(function);
+        if (!fn.isfunction()) return false;
+        invoke(fn, function, args);
+        return true;
+    }
+
+    /** Calls a function value on behalf of this script (an event listener it registered). */
+    public void call(LuaValue fn, String phase, org.luaj.vm2.Varargs args) {
+        if (isLive()) invoke(fn, phase, args);
+    }
+
+    // ------------------------------------------------------------------
+    // Coroutines and timers
+    // ------------------------------------------------------------------
+
+    /** start(fn, ...): runs fn as a coroutine right away, up to its first wait. Returns a handle. */
+    LuaValue startCoroutine(LuaValue fn, org.luaj.vm2.Varargs args) {
+        LuaTable handle = new LuaTable();
+        Co co = new Co(new org.luaj.vm2.LuaThread(globals, fn.checkfunction()), handle);
+        handle.set("cancel", new org.luaj.vm2.lib.VarArgFunction() {
+            @Override public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs a) { co.done = true; return NIL; }
+        });
+        handle.set("isRunning", new org.luaj.vm2.lib.VarArgFunction() {
+            @Override public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs a) { return valueOf(!co.done); }
+        });
+        coroutines.add(co);
+        resume(co, args);
+        return handle;
+    }
+
+    /** What wait()/waitFrames()/waitUntil() call just before yielding: keeps the coroutine's call stack. */
+    void yielding(double seconds, int frames, LuaValue until) {
+        Co co = running;
+        if (co == null) throw new LuaError("wait() only works inside a coroutine: start(function() ... wait(1) ... end)");
+        co.wakeAt = seconds >= 0 ? clock + seconds : Double.NaN;
+        co.frames = frames;
+        co.until = until;
+        if (hook != null) co.stack = hook.snapshot(baseDepth);
+    }
+    private int baseDepth;
+
+    private void resume(Co co, org.luaj.vm2.Varargs args) {
+        if (co.done) return;
+        Co outer = running;
+        int outerBase = baseDepth;
+        running = co;
+        if (hook != null) {
+            baseDepth = hook.depth();
+            hook.pushAll(co.stack);
+        }
+        co.stack = null;
+        co.wakeAt = Double.NaN;
+        co.frames = 0;
+        co.until = null;
+        org.luaj.vm2.Varargs r;
+        try {
+            r = co.thread.resume(args);
+        } finally {
+            if (hook != null) hook.truncate(baseDepth);
+            running = outer;
+            baseDepth = outerBase;
+        }
+        if (!r.arg1().toboolean()) {
+            co.done = true;
+            fail("coroutine", new LuaError(r.arg(2).tojstring()));
+            return;
+        }
+        if (co.thread.getStatus().equals("dead")) co.done = true;
+    }
+
+    LuaValue addTimer(double seconds, LuaValue fn, boolean repeat) {
+        fn.checkfunction();
+        Timer t = new Timer(fn, clock + Math.max(seconds, 0), repeat ? Math.max(seconds, 1e-4) : 0);
+        timers.add(t);
+        LuaTable handle = new LuaTable();
+        handle.set("cancel", new org.luaj.vm2.lib.VarArgFunction() {
+            @Override public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs a) { t.cancelled = true; return NIL; }
+        });
+        return handle;
+    }
+
+    /** Runs due timers and resumes coroutines whose wait is over. Once per frame, after OnUpdate. */
+    private void runScheduled() {
+        if (!timers.isEmpty()) {
+            for (Timer t : new java.util.ArrayList<>(timers)) {
+                if (t.cancelled || clock < t.at) continue;
+                if (t.interval > 0) {
+                    t.at = Math.max(t.at + t.interval, clock);   // fell far behind: don't fire a burst
+                } else {
+                    t.cancelled = true;
+                }
+                invoke(t.fn, "timer", LuaValue.NONE);
+                if (errored) return;
+            }
+            timers.removeIf(t -> t.cancelled);
+        }
+        if (!coroutines.isEmpty()) {
+            for (Co co : new java.util.ArrayList<>(coroutines)) {
+                if (co.done) continue;
+                boolean ready;
+                if (co.until != null) {
+                    if (hook != null) hook.reset();
+                    try {
+                        ready = co.until.call().toboolean();
+                    } catch (LuaError e) {
+                        co.done = true;
+                        fail("waitUntil", e);
+                        return;
+                    }
+                } else if (co.frames > 0) {
+                    ready = --co.frames == 0;
+                } else {
+                    ready = Double.isNaN(co.wakeAt) || clock >= co.wakeAt;
+                }
+                if (ready) {
+                    if (hook != null) hook.reset();
+                    resume(co, LuaValue.NONE);
+                    if (errored) return;
+                }
+            }
+            coroutines.removeIf(co -> co.done);
         }
     }
 
@@ -258,7 +445,26 @@ public class Script extends Component {
 
         if (!started) OnStart();   // e.g. its entity was switched off when play began
         if (!loaded || errored || !started || !Engine.isPlaying()) return;
+        clock += Engine.getDeltaTime();
         invoke(fnOnUpdate, "OnUpdate", LuaValue.valueOf(Engine.getDeltaTime()));
+        if (!errored) runScheduled();
+    }
+
+    /** The component (or its entity) was destroyed: OnDestroy, and its listeners, timers and coroutines go. */
+    @Override
+    public void OnDelete() {
+        super.OnDelete();
+        if (started) fire("OnDestroy");
+        coroutines.clear();
+        timers.clear();
+        ScriptAPI.removeListeners(this);
+    }
+
+    /** Play is stopping. */
+    void stopping() {
+        if (started) fire("OnStop");
+        coroutines.clear();
+        timers.clear();
     }
 
     /** Lua OnFixedUpdate(dt): at a fixed rate, before each physics step. Use it for forces and movement. */
@@ -273,7 +479,7 @@ public class Script extends Component {
     public void OnStart() {
         if (!loaded || errored || started || !Engine.isPlaying()) return;
         started = true;
-        invoke(fnOnStart, "OnStart", LuaValue.NIL);
+        invoke(fnOnStart, "OnStart", LuaValue.NONE);
     }
 
     /** For unsaved scripts (no file): lets the editor hand over its text before compiling. */

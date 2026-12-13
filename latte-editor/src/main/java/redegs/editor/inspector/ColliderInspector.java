@@ -35,6 +35,8 @@ public class ColliderInspector extends ComponentInspector<Collider> {
         Widgets.dragVec3("Offset", c.offset, 0.01f);
         c.friction = dragFloat("Friction", c.friction, 0.01f, 0f, 2f);
         c.restitution = dragFloat("Bounciness", c.restitution, 0.01f, 0f, 1f);
+        if (imgui.ImGui.checkbox("Is trigger", c.isTrigger)) c.isTrigger = !c.isTrigger;
+        imgui.ImGui.setItemTooltip("Nothing collides with it; scripts get OnTriggerEnter(other) / OnTriggerExit(other) instead.");
 
         if (hasModel && (c.shape == Collider.Shape.BOX || c.shape == Collider.Shape.SPHERE || c.shape == Collider.Shape.CAPSULE)) {
             if (ImGui.button("Fit to model")) c.fitToModel();

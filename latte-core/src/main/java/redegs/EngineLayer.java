@@ -21,6 +21,12 @@ public interface EngineLayer {
     /** Return true to consume the event so lower layers and the game don't see it. */
     default boolean onKey(KeyPressEvent event) { return false; }
 
+    /** A mouse button (GLFW action). Return true to keep it from the game (e.g. the click was on the UI). */
+    default boolean onMouseButton(int button, int action) { return false; }
+
+    /** Mouse wheel. Return true to keep it from the game. */
+    default boolean onScroll(double dx, double dy) { return false; }
+
     /** The window's framebuffer changed size (never called with 0, e.g. while minimised). */
     default void onResize(int width, int height) {}
 

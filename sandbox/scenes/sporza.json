@@ -46,7 +46,7 @@
           "z": 0.2
         },
         "diffuse": {
-          "location": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
+          "location": "latte://0d1d0eb393a148bf9dec64ac83c1e1cf/assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
           "texture_type": 0,
           "minFilter": 9987,
           "magFilter": 9729,
@@ -103,7 +103,7 @@
           "z": 0.2
         },
         "diffuse": {
-          "location": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
+          "location": "latte://0d1d0eb393a148bf9dec64ac83c1e1cf/assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
           "texture_type": 0,
           "minFilter": 9987,
           "magFilter": 9729,
@@ -126,13 +126,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_details_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/crate0_side_baseColor.png",
+        "location": "latte://d44e024c65b049469f10ebfaf1d31457/assets/meshes/quake_slipgate_complex/textures/crate0_side_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/crate0_side_baseColor.png"
+        "assetKey": "latte://d44e024c65b049469f10ebfaf1d31457/assets/meshes/quake_slipgate_complex/textures/crate0_side_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_fabric_green_diff.png",
@@ -153,40 +153,49 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_column_c_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png",
+        "location": "latte://7492a4e04b7847c4a5463a045f0dbbad/assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png"
+        "assetKey": "latte://7492a4e04b7847c4a5463a045f0dbbad/assets/meshes/quake_slipgate_complex/textures/key01_3_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png",
+        "location": "icons/point-light.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png"
+        "assetKey": "icons/point-light.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/ground1_2_baseColor.png",
+        "location": "latte://cc6cadec514b40928d46bb11148947e8/assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ground1_2_baseColor.png"
+        "assetKey": "latte://cc6cadec514b40928d46bb11148947e8/assets/meshes/quake_slipgate_complex/textures/0sliptop_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_2_baseColor.png",
+        "location": "latte://373fec9c485144f7931523193d86d65d/assets/meshes/quake_slipgate_complex/textures/ground1_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_2_baseColor.png"
+        "assetKey": "latte://373fec9c485144f7931523193d86d65d/assets/meshes/quake_slipgate_complex/textures/ground1_2_baseColor.png"
+      },
+      {
+        "location": "latte://caffb7e4cc3546da975012bf51f09b3c/assets/meshes/quake_slipgate_complex/textures/comp1_2_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "latte://caffb7e4cc3546da975012bf51f09b3c/assets/meshes/quake_slipgate_complex/textures/comp1_2_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_thorn_bump.png",
@@ -218,13 +227,13 @@
         "assetKey": "textures/engine/defaultTexture.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/0slip_baseColor.png",
+        "location": "latte://260db37b08d3457283780e0c57096fd1/assets/meshes/quake_slipgate_complex/textures/0slip_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0slip_baseColor.png"
+        "assetKey": "latte://260db37b08d3457283780e0c57096fd1/assets/meshes/quake_slipgate_complex/textures/0slip_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/dabrovnic/01_ST_KP.JPG",
@@ -254,85 +263,85 @@
         "assetKey": "../src/main/resources/meshes/dabrovnic/PROZOR1.JPG"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech09_3_baseColor.png",
+        "location": "latte://a7223a4c7d2c413eb9617db5b2d61191/assets/meshes/quake_slipgate_complex/textures/tech09_3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech09_3_baseColor.png"
+        "assetKey": "latte://a7223a4c7d2c413eb9617db5b2d61191/assets/meshes/quake_slipgate_complex/textures/tech09_3_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/switch_1_baseColor.png",
+        "location": "latte://5ef0234274294af7b9250e1be23c8c4b/assets/meshes/quake_slipgate_complex/textures/switch_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/switch_1_baseColor.png"
+        "assetKey": "latte://5ef0234274294af7b9250e1be23c8c4b/assets/meshes/quake_slipgate_complex/textures/switch_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/water0_baseColor.png",
+        "location": "latte://d64080ebc00442de94dd6b4a4728a62e/assets/meshes/quake_slipgate_complex/textures/water0_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/water0_baseColor.png"
+        "assetKey": "latte://d64080ebc00442de94dd6b4a4728a62e/assets/meshes/quake_slipgate_complex/textures/water0_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech04_3_baseColor.png",
+        "location": "latte://4a09f9af117245dcac4d2874e42a108a/assets/meshes/quake_slipgate_complex/textures/tech04_3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech04_3_baseColor.png"
+        "assetKey": "latte://4a09f9af117245dcac4d2874e42a108a/assets/meshes/quake_slipgate_complex/textures/tech04_3_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/slipside_baseColor.png",
+        "location": "latte://c45d904ff7d34c9d956c31deaca42f3c/assets/meshes/quake_slipgate_complex/textures/slipside_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slipside_baseColor.png"
+        "assetKey": "latte://c45d904ff7d34c9d956c31deaca42f3c/assets/meshes/quake_slipgate_complex/textures/slipside_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/ecop1_4_baseColor.png",
+        "location": "latte://51f29c42d3624ac69e5f5965f1846757/assets/meshes/quake_slipgate_complex/textures/ecop1_4_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ecop1_4_baseColor.png"
+        "assetKey": "latte://51f29c42d3624ac69e5f5965f1846757/assets/meshes/quake_slipgate_complex/textures/ecop1_4_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/uwall1_2_baseColor.png",
+        "location": "latte://03cad320d32844b48699ca2101da5f6e/assets/meshes/quake_slipgate_complex/textures/uwall1_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/uwall1_2_baseColor.png"
+        "assetKey": "latte://03cad320d32844b48699ca2101da5f6e/assets/meshes/quake_slipgate_complex/textures/uwall1_2_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/0planet_baseColor.png",
+        "location": "latte://a2f22c331ed14800963234edc1a9fd9f/assets/meshes/quake_slipgate_complex/textures/0planet_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0planet_baseColor.png"
+        "assetKey": "latte://a2f22c331ed14800963234edc1a9fd9f/assets/meshes/quake_slipgate_complex/textures/0planet_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tlight02_baseColor.png",
+        "location": "latte://6f2e80c4d17e45e2916586333078e2c5/assets/meshes/quake_slipgate_complex/textures/tlight02_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight02_baseColor.png"
+        "assetKey": "latte://6f2e80c4d17e45e2916586333078e2c5/assets/meshes/quake_slipgate_complex/textures/tlight02_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_fabric_diff.png",
@@ -344,40 +353,40 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_fabric_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_1_baseColor.png",
+        "location": "latte://4b47d1c5d5444826b871c203e0583a7e/assets/meshes/quake_slipgate_complex/textures/twall2_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_1_baseColor.png"
+        "assetKey": "latte://4b47d1c5d5444826b871c203e0583a7e/assets/meshes/quake_slipgate_complex/textures/twall2_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tlight07_baseColor.png",
+        "location": "latte://3e10eb9722c348cd8ffc8ea4f9f98bcd/assets/meshes/quake_slipgate_complex/textures/tlight07_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight07_baseColor.png"
+        "assetKey": "latte://3e10eb9722c348cd8ffc8ea4f9f98bcd/assets/meshes/quake_slipgate_complex/textures/tlight07_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/door02_1_baseColor.png",
+        "location": "latte://7167b7a8cd19476b8a62418505deea5a/assets/meshes/quake_slipgate_complex/textures/door02_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/door02_1_baseColor.png"
+        "assetKey": "latte://7167b7a8cd19476b8a62418505deea5a/assets/meshes/quake_slipgate_complex/textures/door02_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_6_baseColor.png",
+        "location": "latte://92e6f526cb9e43d6b7fc2c3617edf604/assets/meshes/quake_slipgate_complex/textures/twall2_6_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_6_baseColor.png"
+        "assetKey": "latte://92e6f526cb9e43d6b7fc2c3617edf604/assets/meshes/quake_slipgate_complex/textures/twall2_6_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/spnza_bricks_a_bump.png",
@@ -391,49 +400,49 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/spnza_bricks_a_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/slime0_baseColor.png",
+        "location": "latte://302a65e9ca12464884244ade89bcf51e/assets/meshes/quake_slipgate_complex/textures/slime0_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slime0_baseColor.png"
+        "assetKey": "latte://302a65e9ca12464884244ade89bcf51e/assets/meshes/quake_slipgate_complex/textures/slime0_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall5_1_baseColor.png",
+        "location": "latte://350155d0667843568e5e93c5217f288a/assets/meshes/quake_slipgate_complex/textures/twall5_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall5_1_baseColor.png"
+        "assetKey": "latte://350155d0667843568e5e93c5217f288a/assets/meshes/quake_slipgate_complex/textures/twall5_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/slip1_baseColor.png",
+        "location": "latte://dbc15dece96241869314d07e1252e637/assets/meshes/quake_slipgate_complex/textures/plat_side1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slip1_baseColor.png"
+        "assetKey": "latte://dbc15dece96241869314d07e1252e637/assets/meshes/quake_slipgate_complex/textures/plat_side1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/plat_side1_baseColor.png",
+        "location": "latte://684e1ae779dc453097fc48e66beca996/assets/meshes/quake_slipgate_complex/textures/slip1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/plat_side1_baseColor.png"
+        "assetKey": "latte://684e1ae779dc453097fc48e66beca996/assets/meshes/quake_slipgate_complex/textures/slip1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/sky4_baseColor.png",
+        "location": "latte://f7ff3714bf8b4d529d568895d93e62db/assets/meshes/quake_slipgate_complex/textures/sky4_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sky4_baseColor.png"
+        "assetKey": "latte://f7ff3714bf8b4d529d568895d93e62db/assets/meshes/quake_slipgate_complex/textures/sky4_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_roof_diff.png",
@@ -454,15 +463,6 @@
         "assetKey": "../src/main/resources/meshes/dabrovnic/X01_ST.JPG"
       },
       {
-        "location": "../src/main/resources/meshes/sponza/textures/sponza_curtain_diff.png",
-        "texture_type": 0,
-        "minFilter": 9987,
-        "magFilter": 9729,
-        "wrapS": 10497,
-        "wrapT": 10497,
-        "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_curtain_diff.png"
-      },
-      {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_column_c_bump.png",
         "texture_type": 0,
         "linear": true,
@@ -474,22 +474,31 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_column_c_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_4_baseColor.png",
+        "location": "../src/main/resources/meshes/sponza/textures/sponza_curtain_diff.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_4_baseColor.png"
+        "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_curtain_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/edoor01_1_baseColor.png",
+        "location": "latte://beb89e8c48f04e3380fddfbde19edee7/assets/meshes/quake_slipgate_complex/textures/comp1_4_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/edoor01_1_baseColor.png"
+        "assetKey": "latte://beb89e8c48f04e3380fddfbde19edee7/assets/meshes/quake_slipgate_complex/textures/comp1_4_baseColor.png"
+      },
+      {
+        "location": "latte://95e7d922e5c949c6bec013dcc8b88b52/assets/meshes/quake_slipgate_complex/textures/edoor01_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "latte://95e7d922e5c949c6bec013dcc8b88b52/assets/meshes/quake_slipgate_complex/textures/edoor01_1_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/dabrovnic/SP_LUK.JPG",
@@ -501,22 +510,22 @@
         "assetKey": "../src/main/resources/meshes/dabrovnic/SP_LUK.JPG"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_6_baseColor.png",
+        "location": "latte://ef111f46c153401ab13aa2810276de52/assets/meshes/quake_slipgate_complex/textures/tech01_6_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_6_baseColor.png"
+        "assetKey": "latte://ef111f46c153401ab13aa2810276de52/assets/meshes/quake_slipgate_complex/textures/tech01_6_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech10_3_baseColor.png",
+        "location": "latte://d174da767c464def834eabafd3df981c/assets/meshes/quake_slipgate_complex/textures/tech10_3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech10_3_baseColor.png"
+        "assetKey": "latte://d174da767c464def834eabafd3df981c/assets/meshes/quake_slipgate_complex/textures/tech10_3_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_column_b_bump.png",
@@ -530,22 +539,22 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_column_b_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/sfloor4_5_baseColor.png",
+        "location": "latte://2b1ed05052414b4581c1d66787225b38/assets/meshes/quake_slipgate_complex/textures/sfloor4_5_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sfloor4_5_baseColor.png"
+        "assetKey": "latte://2b1ed05052414b4581c1d66787225b38/assets/meshes/quake_slipgate_complex/textures/sfloor4_5_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall3_1_baseColor.png",
+        "location": "latte://944d7d50306042e4a795524edf71604e/assets/meshes/quake_slipgate_complex/textures/twall3_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall3_1_baseColor.png"
+        "assetKey": "latte://944d7d50306042e4a795524edf71604e/assets/meshes/quake_slipgate_complex/textures/twall3_1_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/spnza_bricks_a_diff.png",
@@ -566,13 +575,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_arch_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_5_baseColor.png",
+        "location": "latte://09390bfcbeba499ea1b18c38615be711/assets/meshes/quake_slipgate_complex/textures/comp1_5_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_5_baseColor.png"
+        "assetKey": "latte://09390bfcbeba499ea1b18c38615be711/assets/meshes/quake_slipgate_complex/textures/comp1_5_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_column_a_bump.png",
@@ -597,13 +606,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/background_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tlight11_baseColor.png",
+        "location": "latte://f6456c5283e549edaa1fc3abdebb5c26/assets/meshes/quake_slipgate_complex/textures/tlight11_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight11_baseColor.png"
+        "assetKey": "latte://f6456c5283e549edaa1fc3abdebb5c26/assets/meshes/quake_slipgate_complex/textures/tlight11_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_floor_a_diff.png",
@@ -651,31 +660,31 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/floor_gloss.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/basebutn3_baseColor.png",
+        "location": "latte://1d7b63c1911c4acb9266db18904df6f8/assets/meshes/quake_slipgate_complex/textures/basebutn3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/basebutn3_baseColor.png"
+        "assetKey": "latte://1d7b63c1911c4acb9266db18904df6f8/assets/meshes/quake_slipgate_complex/textures/basebutn3_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_6_baseColor.png",
+        "location": "latte://b7080ed1248646e098221b4f7c754eab/assets/meshes/quake_slipgate_complex/textures/comp1_6_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_6_baseColor.png"
+        "assetKey": "latte://b7080ed1248646e098221b4f7c754eab/assets/meshes/quake_slipgate_complex/textures/comp1_6_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/ecop1_6_baseColor.png",
+        "location": "latte://db53564872c44bffba257ff973b7ac50/assets/meshes/quake_slipgate_complex/textures/ecop1_6_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ecop1_6_baseColor.png"
+        "assetKey": "latte://db53564872c44bffba257ff973b7ac50/assets/meshes/quake_slipgate_complex/textures/ecop1_6_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/vase_hanging.png",
@@ -707,31 +716,31 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/chain_texture_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_5_baseColor.png",
+        "location": "latte://50117be16b804e15885cc8feb7ceda73/assets/meshes/quake_slipgate_complex/textures/twall2_5_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_5_baseColor.png"
+        "assetKey": "latte://50117be16b804e15885cc8feb7ceda73/assets/meshes/quake_slipgate_complex/textures/twall2_5_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/ground1_6_baseColor.png",
+        "location": "latte://2ea1bb015756472eb07159028f453e19/assets/meshes/quake_slipgate_complex/textures/ground1_6_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ground1_6_baseColor.png"
+        "assetKey": "latte://2ea1bb015756472eb07159028f453e19/assets/meshes/quake_slipgate_complex/textures/ground1_6_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tlight10_baseColor.png",
+        "location": "latte://6f6503aba6d344b8914e48657d6f8780/assets/meshes/quake_slipgate_complex/textures/tlight10_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight10_baseColor.png"
+        "assetKey": "latte://6f6503aba6d344b8914e48657d6f8780/assets/meshes/quake_slipgate_complex/textures/tlight10_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg",
@@ -743,13 +752,13 @@
         "assetKey": "../src/main/resources/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/plat_stem_baseColor.png",
+        "location": "latte://32c90f84cfae47c1986fa0bf64cf5bf9/assets/meshes/quake_slipgate_complex/textures/plat_stem_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/plat_stem_baseColor.png"
+        "assetKey": "latte://32c90f84cfae47c1986fa0bf64cf5bf9/assets/meshes/quake_slipgate_complex/textures/plat_stem_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/dabrovnic/RELJEF.JPG",
@@ -761,49 +770,49 @@
         "assetKey": "../src/main/resources/meshes/dabrovnic/RELJEF.JPG"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/crate0_top_baseColor.png",
+        "location": "latte://95c770415c874e59a9fe1985bf8e704c/assets/meshes/quake_slipgate_complex/textures/crate0_top_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/crate0_top_baseColor.png"
+        "assetKey": "latte://95c770415c874e59a9fe1985bf8e704c/assets/meshes/quake_slipgate_complex/textures/crate0_top_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tlight01_baseColor.png",
+        "location": "latte://63e175818214421a9cb603759ca1d513/assets/meshes/quake_slipgate_complex/textures/tlight01_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight01_baseColor.png"
+        "assetKey": "latte://63e175818214421a9cb603759ca1d513/assets/meshes/quake_slipgate_complex/textures/tlight01_baseColor.png"
       },
       {
-        "location": "assets/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg",
+        "location": "latte://c482568a081248bb991e8e9f64805d61/assets/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg"
+        "assetKey": "latte://c482568a081248bb991e8e9f64805d61/assets/meshes/felix_loaf/textures/mat_felixloaf_diffuse.jpeg"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech10_1_baseColor.png",
+        "location": "latte://f32309e642de4f2aa485680922c62bd3/assets/meshes/quake_slipgate_complex/textures/tech10_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech10_1_baseColor.png"
+        "assetKey": "latte://f32309e642de4f2aa485680922c62bd3/assets/meshes/quake_slipgate_complex/textures/tech10_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/0slipbot_baseColor.png",
+        "location": "latte://0b48607a4c2345cfa3b550faa5d74064/assets/meshes/quake_slipgate_complex/textures/0slipbot_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0slipbot_baseColor.png"
+        "assetKey": "latte://0b48607a4c2345cfa3b550faa5d74064/assets/meshes/quake_slipgate_complex/textures/0slipbot_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/dabrovnic/KAMEN.JPG",
@@ -824,13 +833,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/vase_dif.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/slipbotsd_baseColor.png",
+        "location": "latte://f87c0a3a1598493997e6b11aee9c46e5/assets/meshes/quake_slipgate_complex/textures/slipbotsd_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/slipbotsd_baseColor.png"
+        "assetKey": "latte://f87c0a3a1598493997e6b11aee9c46e5/assets/meshes/quake_slipgate_complex/textures/slipbotsd_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
@@ -842,15 +851,6 @@
         "assetKey": "../src/main/resources/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg"
       },
       {
-        "location": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
-        "texture_type": 0,
-        "minFilter": 9987,
-        "magFilter": 9729,
-        "wrapS": 10497,
-        "wrapT": 10497,
-        "assetKey": "assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg"
-      },
-      {
         "location": "../src/main/resources/meshes/dabrovnic/VRATA_KO.JPG",
         "texture_type": 0,
         "minFilter": 9987,
@@ -860,22 +860,31 @@
         "assetKey": "../src/main/resources/meshes/dabrovnic/VRATA_KO.JPG"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_2_baseColor.png",
+        "location": "latte://0d1d0eb393a148bf9dec64ac83c1e1cf/assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_2_baseColor.png"
+        "assetKey": "latte://0d1d0eb393a148bf9dec64ac83c1e1cf/assets/meshes/felix_loaf/textures/mat_nofeatures_diffuse.jpeg"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_3_baseColor.png",
+        "location": "latte://2db65c38fbf04a12b23b7aba35ec6fda/assets/meshes/quake_slipgate_complex/textures/twall2_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_3_baseColor.png"
+        "assetKey": "latte://2db65c38fbf04a12b23b7aba35ec6fda/assets/meshes/quake_slipgate_complex/textures/twall2_2_baseColor.png"
+      },
+      {
+        "location": "latte://605df66191c54ed689b5cda36261a398/assets/meshes/quake_slipgate_complex/textures/comp1_3_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "latte://605df66191c54ed689b5cda36261a398/assets/meshes/quake_slipgate_complex/textures/comp1_3_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/vase_round_bump.png",
@@ -889,13 +898,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/vase_round_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/teleport_baseColor.png",
+        "location": "latte://feca77c8ecb64684b4632f0335f71642/assets/meshes/quake_slipgate_complex/textures/teleport_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/teleport_baseColor.png"
+        "assetKey": "latte://feca77c8ecb64684b4632f0335f71642/assets/meshes/quake_slipgate_complex/textures/teleport_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/vase_bump.png",
@@ -918,31 +927,31 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_ceiling_a_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/z_exit_baseColor.png",
+        "location": "latte://13f74afe851e4eafb74228c5a8018de5/assets/meshes/quake_slipgate_complex/textures/z_exit_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/z_exit_baseColor.png"
+        "assetKey": "latte://13f74afe851e4eafb74228c5a8018de5/assets/meshes/quake_slipgate_complex/textures/z_exit_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_7_baseColor.png",
+        "location": "latte://86a1a3bdb86640d19760fb36b3069f1d/assets/meshes/quake_slipgate_complex/textures/tech01_7_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_7_baseColor.png"
+        "assetKey": "latte://86a1a3bdb86640d19760fb36b3069f1d/assets/meshes/quake_slipgate_complex/textures/tech01_7_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech08_1_baseColor.png",
+        "location": "latte://23e0d9f7e77d470dbb7437b566095873/assets/meshes/quake_slipgate_complex/textures/tech08_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech08_1_baseColor.png"
+        "assetKey": "latte://23e0d9f7e77d470dbb7437b566095873/assets/meshes/quake_slipgate_complex/textures/tech08_1_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/vase_round.png",
@@ -965,13 +974,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/lion_bump.png#normalFromHeight"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall5_3_baseColor.png",
+        "location": "latte://9a9d45e24621437cae719b96a805bd69/assets/meshes/quake_slipgate_complex/textures/twall5_3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall5_3_baseColor.png"
+        "assetKey": "latte://9a9d45e24621437cae719b96a805bd69/assets/meshes/quake_slipgate_complex/textures/twall5_3_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/dabrovnic/00_SKAP.JPG",
@@ -992,22 +1001,22 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/spnza_bricks_a_spec.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech04_2_baseColor.png",
+        "location": "latte://167f23df965f4831a3f916d47f9beaf8/assets/meshes/quake_slipgate_complex/textures/tech04_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech04_2_baseColor.png"
+        "assetKey": "latte://167f23df965f4831a3f916d47f9beaf8/assets/meshes/quake_slipgate_complex/textures/tech04_2_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech07_2_baseColor.png",
+        "location": "latte://01e13c1d4f1d409bab571a166b95e347/assets/meshes/quake_slipgate_complex/textures/tech07_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech07_2_baseColor.png"
+        "assetKey": "latte://01e13c1d4f1d409bab571a166b95e347/assets/meshes/quake_slipgate_complex/textures/tech07_2_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/vase_plant.png",
@@ -1028,13 +1037,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/chain_texture.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall2_3_baseColor.png",
+        "location": "latte://5607464e74384702930428485c4ba8cf/assets/meshes/quake_slipgate_complex/textures/twall2_3_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall2_3_baseColor.png"
+        "assetKey": "latte://5607464e74384702930428485c4ba8cf/assets/meshes/quake_slipgate_complex/textures/twall2_3_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_flagpole_diff.png",
@@ -1046,13 +1055,13 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_flagpole_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tlight08_baseColor.png",
+        "location": "latte://56d00818e3864ca683c5c13e7eba54ff/assets/meshes/quake_slipgate_complex/textures/tlight08_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tlight08_baseColor.png"
+        "assetKey": "latte://56d00818e3864ca683c5c13e7eba54ff/assets/meshes/quake_slipgate_complex/textures/tlight08_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/dabrovnic/KAMEN-stup.JPG",
@@ -1064,67 +1073,76 @@
         "assetKey": "../src/main/resources/meshes/dabrovnic/KAMEN-stup.JPG"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/plat_top1_baseColor.png",
+        "location": "icons/point-light.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/plat_top1_baseColor.png"
+        "assetKey": "icons/point-light.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech11_2_baseColor.png",
+        "location": "latte://11ad58f094b7402385f3666f7f65cf08/assets/meshes/quake_slipgate_complex/textures/plat_top1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech11_2_baseColor.png"
+        "assetKey": "latte://11ad58f094b7402385f3666f7f65cf08/assets/meshes/quake_slipgate_complex/textures/plat_top1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_1_baseColor.png",
+        "location": "latte://3d07f4471dbc4560aa3bb6d19b891fe8/assets/meshes/quake_slipgate_complex/textures/tech11_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_1_baseColor.png"
+        "assetKey": "latte://3d07f4471dbc4560aa3bb6d19b891fe8/assets/meshes/quake_slipgate_complex/textures/tech11_2_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech04_1_baseColor.png",
+        "location": "latte://7ab4e572dfef4918975cee44d314433b/assets/meshes/quake_slipgate_complex/textures/tech01_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech04_1_baseColor.png"
+        "assetKey": "latte://7ab4e572dfef4918975cee44d314433b/assets/meshes/quake_slipgate_complex/textures/tech01_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/sfloor4_2_baseColor.png",
+        "location": "latte://9fa86d0d657843b29216cb7dca22525e/assets/meshes/quake_slipgate_complex/textures/tech04_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sfloor4_2_baseColor.png"
+        "assetKey": "latte://9fa86d0d657843b29216cb7dca22525e/assets/meshes/quake_slipgate_complex/textures/tech04_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/sliptopsd_baseColor.png",
+        "location": "latte://e676210e821f4ceca0a1419b177064b5/assets/meshes/quake_slipgate_complex/textures/sfloor4_2_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/sliptopsd_baseColor.png"
+        "assetKey": "latte://e676210e821f4ceca0a1419b177064b5/assets/meshes/quake_slipgate_complex/textures/sfloor4_2_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/twall1_1_baseColor.png",
+        "location": "latte://d177875ac6f646a486c6bb22e4bac2ad/assets/meshes/quake_slipgate_complex/textures/sliptopsd_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/twall1_1_baseColor.png"
+        "assetKey": "latte://d177875ac6f646a486c6bb22e4bac2ad/assets/meshes/quake_slipgate_complex/textures/sliptopsd_baseColor.png"
+      },
+      {
+        "location": "latte://d624fcde5e4d4f6f9e509acc347e5645/assets/meshes/quake_slipgate_complex/textures/twall1_1_baseColor.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "latte://d624fcde5e4d4f6f9e509acc347e5645/assets/meshes/quake_slipgate_complex/textures/twall1_1_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_curtain_green_diff.png",
@@ -1145,22 +1163,22 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_fabric_blue_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/comp1_1_baseColor.png",
+        "location": "latte://472f13da53ba4a8392c9d58eeaae1fbc/assets/meshes/quake_slipgate_complex/textures/comp1_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/comp1_1_baseColor.png"
+        "assetKey": "latte://472f13da53ba4a8392c9d58eeaae1fbc/assets/meshes/quake_slipgate_complex/textures/comp1_1_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/ecop1_1_baseColor.png",
+        "location": "latte://517e60788b0f44e0817df1a981f83f37/assets/meshes/quake_slipgate_complex/textures/ecop1_1_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/ecop1_1_baseColor.png"
+        "assetKey": "latte://517e60788b0f44e0817df1a981f83f37/assets/meshes/quake_slipgate_complex/textures/ecop1_1_baseColor.png"
       },
       {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_column_a_diff.png",
@@ -1181,6 +1199,15 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_curtain_blue_diff.png"
       },
       {
+        "location": "icons/camera.png",
+        "texture_type": 0,
+        "minFilter": 9987,
+        "magFilter": 9729,
+        "wrapS": 10497,
+        "wrapT": 10497,
+        "assetKey": "icons/camera.png"
+      },
+      {
         "location": "../src/main/resources/meshes/sponza/textures/sponza_thorn_diff.png",
         "texture_type": 0,
         "minFilter": 9987,
@@ -1190,32 +1217,32 @@
         "assetKey": "../src/main/resources/meshes/sponza/textures/sponza_thorn_diff.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/0basebtn_baseColor.png",
+        "location": "latte://e7ce3634774c478398ac1343dfd49ebe/assets/meshes/quake_slipgate_complex/textures/0basebtn_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/0basebtn_baseColor.png"
+        "assetKey": "latte://e7ce3634774c478398ac1343dfd49ebe/assets/meshes/quake_slipgate_complex/textures/0basebtn_baseColor.png"
       },
       {
-        "location": "assets/meshes/quake_slipgate_complex/textures/tech01_9_baseColor.png",
+        "location": "latte://63257dfe3840439aa266643c338f1008/assets/meshes/quake_slipgate_complex/textures/tech01_9_baseColor.png",
         "texture_type": 0,
         "minFilter": 9987,
         "magFilter": 9729,
         "wrapS": 10497,
         "wrapT": 10497,
-        "assetKey": "assets/meshes/quake_slipgate_complex/textures/tech01_9_baseColor.png"
+        "assetKey": "latte://63257dfe3840439aa266643c338f1008/assets/meshes/quake_slipgate_complex/textures/tech01_9_baseColor.png"
       }
     ],
     "models": [
       {
-        "assetKey": "assets/meshes/felix_loaf/scene.gltf",
-        "path": "assets/meshes/felix_loaf/scene.gltf"
+        "assetKey": "latte://785f779be0ee41b0ac9f87919bb3094d/assets/meshes/felix_loaf/scene.gltf",
+        "path": "latte://785f779be0ee41b0ac9f87919bb3094d/assets/meshes/felix_loaf/scene.gltf"
       },
       {
-        "assetKey": "assets/meshes/quake_slipgate_complex/scene.gltf",
-        "path": "assets/meshes/quake_slipgate_complex/scene.gltf"
+        "assetKey": "latte://53b573d9f9bd4d9ca9448f52b29ddfa7/assets/meshes/quake_slipgate_complex/scene.gltf",
+        "path": "latte://53b573d9f9bd4d9ca9448f52b29ddfa7/assets/meshes/quake_slipgate_complex/scene.gltf"
       },
       {
         "assetKey": "../src/main/resources/meshes/sponza/sponza.obj",
@@ -11675,7 +11702,7 @@
           }
         },
         "Cubemap": {
-          "intensity": 1.0,
+          "intensity": 5.16,
           "rotation": 0.0,
           "hdri": "../src/main/resources/HDRIs/kloppenheim_07_puresky_4k.exr"
         },
@@ -11699,6 +11726,704 @@
             "x": 0.5,
             "y": 0.5,
             "z": 0.5
+          },
+          "static": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -8.907555,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": -8.907555,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "color": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -8.907555,
+              "y": 2.0695057,
+              "z": 0.79090303
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -4.6569695,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": -4.6569695,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "color": {
+            "x": 0.0,
+            "y": 0.08823538,
+            "z": 1.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -4.6569695,
+              "y": 2.0695057,
+              "z": 0.79090303
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -0.95870286,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": -0.95870286,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "color": {
+            "x": 0.82352924,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -0.95870286,
+              "y": 2.0695057,
+              "z": 0.79090303
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 2.6105354,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": 2.6105354,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "color": {
+            "x": 0.029411793,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": 2.6105354,
+              "y": 2.0695057,
+              "z": 0.79090303
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 6.405164,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": 6.405164,
+            "y": 2.0695057,
+            "z": 0.79090303
+          },
+          "color": {
+            "x": 1.0,
+            "y": 0.61764705,
+            "z": 0.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": 6.405164,
+              "y": 2.0695057,
+              "z": 0.79090303
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -8.907555,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": -8.907555,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "color": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -8.907555,
+              "y": 2.0695057,
+              "z": -1.304576
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -4.6569695,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": -4.6569695,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "color": {
+            "x": 0.0,
+            "y": 0.08823538,
+            "z": 1.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -4.6569695,
+              "y": 2.0695057,
+              "z": -1.304576
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -0.95870286,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": -0.95870286,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "color": {
+            "x": 0.82352924,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -0.95870286,
+              "y": 2.0695057,
+              "z": -1.304576
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 2.6105354,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": 2.6105354,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "color": {
+            "x": 0.029411793,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": 2.6105354,
+              "y": 2.0695057,
+              "z": -1.304576
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Point light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 6.405164,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "PointLightSource": {
+          "position": {
+            "x": 6.405164,
+            "y": 2.0695057,
+            "z": -1.304576
+          },
+          "color": {
+            "x": 1.0,
+            "y": 0.61764705,
+            "z": 0.0
+          },
+          "intensity": 100.0,
+          "radius": 4.049,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": 6.405164,
+              "y": 2.0695057,
+              "z": -1.304576
+            },
+            "rotation": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Area light",
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -3.5018954,
+            "y": 4.8000054,
+            "z": -0.43554366
+          },
+          "rotation": {
+            "x": -0.0,
+            "y": 0.0,
+            "z": -29.525864
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "AreaLightSource": {
+          "position": {
+            "x": -3.5018954,
+            "y": 4.8000054,
+            "z": -0.43554366
+          },
+          "color": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.73529387
+          },
+          "intensity": 37.247,
+          "radius": 7.571,
+          "castShadows": true,
+          "static": true,
+          "transform": {
+            "position": {
+              "x": -3.5018954,
+              "y": 4.8000054,
+              "z": -0.43554366
+            },
+            "rotation": {
+              "x": -0.0,
+              "y": 0.0,
+              "z": -29.525864
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          },
+          "shape": "RECTANGLE",
+          "size": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          },
+          "shapeRadius": 0.25,
+          "twoSided": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "components": {
+        "Transform": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "Script": {
+          "scriptName": "Script",
+          "source": "-- Runs once when play starts.\nfunction OnStart()\nend\n\n-- Runs every frame. dt \u003d seconds since the last frame.\nfunction OnUpdate(dt)\n\tlocal col \u003d math.sin(255) * deltaTime()\n\tlight \u003d self:getComponent(\"AreaLightSource\")\n\tlight.setColor(vec3(col, col, col))\n\tprint(\"hello!\")\nend\n",
+          "location": "latte://b09c6a45e415416dbf501fdea10e04af/assets/scripts/fluctuating light intensity.lua"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "components": {
+        "Transform": {
+          "position": {
+            "x": -9.618623,
+            "y": 6.007659,
+            "z": -2.1716967
+          },
+          "rotation": {
+            "x": -20.416365,
+            "y": 43.021114,
+            "z": 6.2127385
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "ControllableCamera": {
+          "width": 1600,
+          "height": 900,
+          "fov": 80.0,
+          "speed": 5.0,
+          "sensitivity": 0.1,
+          "transform": {
+            "position": {
+              "x": -9.618623,
+              "y": 6.007659,
+              "z": -2.1716967
+            },
+            "rotation": {
+              "x": -20.416365,
+              "y": 43.021114,
+              "z": 6.2127385
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
           }
         }
       }

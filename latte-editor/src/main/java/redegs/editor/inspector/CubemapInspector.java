@@ -25,7 +25,7 @@ public class CubemapInspector extends ComponentInspector<Cubemap> {
                     new String[]{"*.hdr", "*.exr"}, "HDR panoramas (.hdr, .exr)");
             if (!FileDialogs.cancelled(path)) {
                 try {
-                    c.fromHdri(path);
+                    c.fromHdri(redegs.editor.ProjectImport.file(path));
                     error = null;
                 } catch (RuntimeException e) {
                     error = e.getMessage();
@@ -36,7 +36,7 @@ public class CubemapInspector extends ComponentInspector<Cubemap> {
         if (ImGui.button("Load from folder ...")) {
             String path = FileDialogs.selectFolder("Select cubemap folder (right/left/top/bottom/front/back)",
                     FileDialogs.assetDirectory("skybox"));
-            if (!FileDialogs.cancelled(path)) c.fromFile(path);
+            if (!FileDialogs.cancelled(path)) c.fromFile(redegs.editor.ProjectImport.folder(path, "skybox"));
         }
         if (error != null) ImGui.textColored(0xFF5555FF, error);
 

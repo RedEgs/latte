@@ -95,6 +95,19 @@ public class Cubemap extends Component {
     }
 
     @Override
+    public void restore(JsonObject data) {
+        String newHdri = data.has("hdri") && !data.get("hdri").isJsonNull()
+                ? redegs.engine.engine.system.project.Project.resolve(data.get("hdri").getAsString()) : null;
+        if (newHdri != null && newHdri.equals(hdri)) {
+            // Same sky: don't decode it again.
+            if (data.has("intensity")) intensity = data.get("intensity").getAsFloat();
+            if (data.has("rotation")) rotation = data.get("rotation").getAsFloat();
+            return;
+        }
+        Load(data);
+    }
+
+    @Override
     public void Load(JsonObject data) {
         super.Load(data);
 

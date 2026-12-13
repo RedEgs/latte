@@ -82,10 +82,11 @@ public class BoundingBox extends Component {
         Vector3f min = new Vector3f(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE);
         Vector3f max = new Vector3f(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE);
 
-        for (Vertex v : mesh.getVertices()) {
-            float x = v.x();
-            float y = v.y();
-            float z = v.z();
+        float[] p = mesh.getPositions();
+        for (int i = 0; i + 2 < p.length; i += 3) {
+            float x = p[i];
+            float y = p[i + 1];
+            float z = p[i + 2];
 
             min.x = Math.min(min.x, x);
             min.y = Math.min(min.y, y);

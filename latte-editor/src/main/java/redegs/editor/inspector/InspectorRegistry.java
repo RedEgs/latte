@@ -31,6 +31,7 @@ public final class InspectorRegistry {
         register(new ColliderInspector());
         register(new RigidBodyInspector());
         register(new CharacterControllerInspector());
+        register(new ProceduralMeshInspector());
     }
 
     public void register(ComponentInspector<?> inspector) {

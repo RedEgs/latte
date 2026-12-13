@@ -20,6 +20,7 @@ public class PointLightInspector extends ComponentInspector<PointLightSource> {
             ImGui.setTooltip("Only the " + redegs.engine.graphics.buffers.PointShadowMaps.MAX_SHADOWS
                     + " shadow-casting lights nearest the camera get a shadow map each frame.");
         }
+        l.isStatic = redegs.editor.Widgets.lightMobility(l.isStatic);
         light.inspect(l, ctx);
     }
 }

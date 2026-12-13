@@ -34,7 +34,7 @@ public class Image {
         if (path == null) return null;
         try {
             File f = new File(path);
-            if (f.isFile()) return f.toPath().toAbsolutePath().normalize().toString();
+            if (redegs.engine.engine.system.asset.FileStatCache.isFile(f)) return f.toPath().toAbsolutePath().normalize().toString();
         } catch (RuntimeException ignored) {
         }
         return path;
@@ -73,6 +73,17 @@ public class Image {
                 // Reported when the texture itself is created.
             }
         });
+    }
+
+    /**
+     * For loader threads: decodes a "bump" texture and, if it is greyscale (a height map), also the normal map
+     * made from it. Returns true if it was a height map.
+     */
+    public static boolean prepareBumpMap(String path, float normalStrength) {
+        Image img = load(path);
+        if (!isGreyscale(img)) return false;
+        cache.computeIfAbsent(key(path) + NORMAL_FROM_HEIGHT, k -> heightToNormal(img, normalStrength));
+        return true;
     }
 
     /** Drops all decoded images (they're only needed until uploaded to the GPU). */

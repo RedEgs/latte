@@ -59,6 +59,7 @@ public class ScriptAPI {
     /** Forget cached entity tables (and any fields scripts stored on them). Called when play starts. */
     public static void reset() {
         ENTITY_TABLES.clear();
+        EVENTS.clear();
     }
 
     public static void setupAPI(Globals globals, int entity) {
@@ -81,7 +82,148 @@ public class ScriptAPI {
     }
 
     /** Names of the functions a script defines that the engine calls. */
-    public static final List<String> CALLBACKS = List.of("OnStart", "OnUpdate", "OnFixedUpdate");
+    public static final List<String> CALLBACKS = List.of(
+            "OnStart", "OnUpdate", "OnFixedUpdate", "OnLateUpdate",
+            "OnEnable", "OnDisable", "OnDestroy", "OnStop",
+            "OnCollisionEnter", "OnCollisionExit", "OnTriggerEnter", "OnTriggerExit",
+            "OnKeyPressed", "OnKeyReleased", "OnMouseDown", "OnMouseUp", "OnMouseScroll",
+            "OnMouseEnter", "OnMouseExit", "OnMouseClick");
+
+    // ------------------------------------------------------------------
+    // Global events: events.on / once / off / emit
+    // ------------------------------------------------------------------
+
+    private static final class Listener {
+        final Script owner;      // null: registered from Java
+        final LuaValue fn;
+        final boolean once;
+        boolean removed;
+        Listener(Script owner, LuaValue fn, boolean once) { this.owner = owner; this.fn = fn; this.once = once; }
+    }
+    private static final Map<String, List<Listener>> EVENTS = new HashMap<>();
+
+    /** Drops the event listeners a script registered (it was destroyed or rebuilt). */
+    static void removeListeners(Script owner) {
+        for (List<Listener> list : EVENTS.values()) {
+            for (Listener l : list) if (l.owner == owner) l.removed = true;
+            list.removeIf(l -> l.removed);
+        }
+    }
+
+    /**
+     * Sends an event to every listener (events.on in Lua). Java code can call this too, e.g.
+     * {@code ScriptAPI.emit("PlayerDied", LuaValue.valueOf(3))}.
+     */
+    public static void emit(String name, Varargs args) {
+        List<Listener> list = EVENTS.get(name);
+        if (list == null || list.isEmpty()) return;
+        for (Listener l : new ArrayList<>(list)) {
+            if (l.removed) continue;
+            if (l.once) l.removed = true;
+            if (l.owner == null) {
+                l.fn.invoke(args);
+            } else if (l.owner.isLive()) {
+                l.owner.call(l.fn, "event '" + name + "'", args);
+            } else {
+                l.removed = true;   // its script failed or is gone
+            }
+        }
+        list.removeIf(l -> l.removed);
+    }
+
+    private static LuaTable createEventsTable(Script owner) {
+        LuaTable t = new LuaTable();
+        class On extends VarArgFunction {
+            final boolean once;
+            On(boolean once) { this.once = once; }
+            @Override
+            public Varargs invoke(Varargs args) {
+                int a = firstArg(args, t);
+                String name = args.arg(a).checkjstring();
+                Listener l = new Listener(owner, args.arg(a + 1).checkfunction(), once);
+                EVENTS.computeIfAbsent(name, k -> new ArrayList<>()).add(l);
+                LuaTable handle = new LuaTable();
+                handle.set("cancel", new VarArgFunction() {
+                    @Override public Varargs invoke(Varargs x) { l.removed = true; return NIL; }
+                });
+                return handle;
+            }
+        }
+        t.set("on", new On(false));
+        t.set("once", new On(true));
+        t.set("off", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int a = firstArg(args, t);
+                List<Listener> list = EVENTS.get(args.arg(a).checkjstring());
+                if (list == null) return NIL;
+                LuaValue fn = args.arg(a + 1);
+                for (Listener l : list) if (fn.isnil() ? l.owner == owner : l.fn.raweq(fn)) l.removed = true;
+                list.removeIf(l -> l.removed);
+                return NIL;
+            }
+        });
+        t.set("emit", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int a = firstArg(args, t);
+                emit(args.arg(a).checkjstring(), args.subargs(a + 1));
+                return NIL;
+            }
+        });
+        return t;
+    }
+
+    // ------------------------------------------------------------------
+    // Coroutines and timers: start, wait, waitFrames, waitUntil, after, every
+    // ------------------------------------------------------------------
+
+    private static Script needOwner(Script owner, String fn) {
+        if (owner == null) throw new LuaError(fn + "() is only available in a running script");
+        return owner;
+    }
+
+    private static void installScheduling(Globals globals, Script owner) {
+        globals.set("start", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return needOwner(owner, "start").startCoroutine(args.checkfunction(1), args.subargs(2));
+            }
+        });
+        globals.set("wait", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                needOwner(owner, "wait").yielding(Math.max(args.optdouble(1, 0), 0), 0, null);
+                return globals.yield(NONE);
+            }
+        });
+        globals.set("waitFrames", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                needOwner(owner, "waitFrames").yielding(-1, Math.max(args.optint(1, 1), 1), null);
+                return globals.yield(NONE);
+            }
+        });
+        globals.set("waitUntil", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                needOwner(owner, "waitUntil").yielding(-1, 0, args.checkfunction(1));
+                return globals.yield(NONE);
+            }
+        });
+        globals.set("after", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return needOwner(owner, "after").addTimer(args.checkdouble(1), args.checkfunction(2), false);
+            }
+        });
+        globals.set("every", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return needOwner(owner, "every").addTimer(args.checkdouble(1), args.checkfunction(2), true);
+            }
+        });
+    }
 
     private static void install(Globals globals, LuaTable entityTable, Script owner, int entity) {
         globals.set("self", entityTable);
@@ -120,8 +262,14 @@ public class ScriptAPI {
                 return LuaValue.valueOf(Engine.getDeltaTime());
             }
         });
+        globals.set("noise", redegs.engine.engine.system.script.datatypes.LuaNoise.global());
+        globals.set("mesh", redegs.engine.engine.system.script.datatypes.LuaMeshBuilder.global());
+        globals.set("Material", redegs.engine.engine.system.script.datatypes.LuaMaterial.global(entity));
+        globals.set("shader", redegs.engine.engine.system.script.datatypes.LuaMaterial.shaderGlobal());
         globals.set("physics", createPhysicsTable());
         globals.set("input", createInputTable());
+        globals.set("events", createEventsTable(owner));
+        installScheduling(globals, owner);
         globals.set("time", new ZeroArgFunction() {
             @Override
             public LuaValue call() {
@@ -189,7 +337,81 @@ public class ScriptAPI {
                 return LuaValue.valueOf(redegs.engine.engine.system.Input.wasPressed(keyCode(args.arg(1))));
             }
         });
+        t.set("isMouseDown", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return valueOf(redegs.engine.engine.system.Input.isMouseDown(mouseButton(args.arg(1))));
+            }
+        });
+        t.set("wasMousePressed", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return valueOf(redegs.engine.engine.system.Input.wasMousePressed(mouseButton(args.arg(1))));
+            }
+        });
+        t.set("wasMouseReleased", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return valueOf(redegs.engine.engine.system.Input.wasMouseReleased(mouseButton(args.arg(1))));
+            }
+        });
+        t.set("mousePosition", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return varargsOf(valueOf(redegs.engine.engine.system.Input.mouseX()), valueOf(redegs.engine.engine.system.Input.mouseY()));
+            }
+        });
+        t.set("mouseDelta", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return varargsOf(valueOf(redegs.engine.engine.system.Input.mouseDeltaX()), valueOf(redegs.engine.engine.system.Input.mouseDeltaY()));
+            }
+        });
+        t.set("scroll", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return varargsOf(valueOf(redegs.engine.engine.system.Input.scrollX()), valueOf(redegs.engine.engine.system.Input.scrollY()));
+            }
+        });
+        t.set("screenSize", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                return varargsOf(valueOf(redegs.engine.engine.system.Input.gameWidth()), valueOf(redegs.engine.engine.system.Input.gameHeight()));
+            }
+        });
         return t;
+    }
+
+    private static final String[] BUTTON_NAMES = {"left", "right", "middle"};
+
+    /** "left" / "right" / "middle", or 1 = left, 2 = right, 3 = middle, 4.. = extra buttons. */
+    static int mouseButton(LuaValue v) {
+        if (v.isnil()) return 0;
+        if (v.isnumber()) return v.toint() - 1;
+        String name = v.checkjstring().toLowerCase();
+        for (int i = 0; i < BUTTON_NAMES.length; i++) if (BUTTON_NAMES[i].equals(name)) return i;
+        throw new LuaError("Unknown mouse button '" + name + "' (use \"left\", \"right\", \"middle\" or a number)");
+    }
+
+    /** The name scripts get for a mouse button in OnMouseDown etc. */
+    static String mouseButtonName(int button) {
+        return button >= 0 && button < BUTTON_NAMES.length ? BUTTON_NAMES[button] : "button" + (button + 1);
+    }
+
+    private static final Map<Integer, String> KEY_NAMES = new HashMap<>();
+
+    /** The name scripts get for a key in OnKeyPressed: the same names input.isKeyDown takes ("W", "SPACE"). */
+    static String keyName(int key) {
+        if (KEY_NAMES.isEmpty()) {
+            for (java.lang.reflect.Field f : org.lwjgl.glfw.GLFW.class.getFields()) {
+                if (!f.getName().startsWith("GLFW_KEY_") || f.getName().equals("GLFW_KEY_LAST")) continue;
+                try {
+                    KEY_NAMES.putIfAbsent(f.getInt(null), f.getName().substring("GLFW_KEY_".length()));
+                } catch (IllegalAccessException ignored) {
+                }
+            }
+        }
+        return KEY_NAMES.getOrDefault(key, String.valueOf(key));
     }
 
     private static final Map<String, Integer> KEY_CODES = new HashMap<>();
@@ -333,6 +555,18 @@ public class ScriptAPI {
                 return list;
             }
         });
+        // entity:send("Damage", 10): calls Damage(10) in the entity's script, if it has one. Returns true if it did.
+        entityTable.set("send", new VarArgFunction() {
+            @Override
+            public Varargs invoke(Varargs args) {
+                int a = firstArg(args, entityTable);
+                return valueOf(ScriptManager.send(entity, args.arg(a).checkjstring(), args.subargs(a + 1)));
+            }
+        });
+
+        // self:getMaterial(slot), getSharedMaterial, setMaterial, materialCount
+        redegs.engine.engine.system.script.datatypes.LuaMaterial.installEntityMethods(entityTable, entity);
+
         // Kept for older scripts: self.components is always live now, so there's nothing to refresh.
         entityTable.set("refresh", new VarArgFunction() {
             @Override

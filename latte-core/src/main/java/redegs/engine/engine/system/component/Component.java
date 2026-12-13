@@ -57,6 +57,15 @@ public class Component {
         return new JsonObject();
     }
 
+    /**
+     * Puts an existing component back into the state {@code data} (from Save()) describes: undo/redo
+     * and multi-entity editing. Default: Load. Components whose Load is expensive (it reloads files)
+     * override this to skip the work when the file didn't change.
+     */
+    public void restore(JsonObject data) {
+        Load(data);
+    }
+
     /** Restore this component's state from JSON produced by Save(). Default: no-op. */
     public void Load(JsonObject data) {
         // no-op by default — components with no save-worthy state don't need to override

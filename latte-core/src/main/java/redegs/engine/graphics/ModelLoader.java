@@ -41,20 +41,101 @@ public class ModelLoader {
         String directory = file.getParent();
         if (directory == null) directory = ".";
 
-        AIScene scene = aiImportFile(path, flags);
+        // Read ahead on a loader thread (SceneLoading)? Then only the GPU part is left to do here.
+        AIScene scene = flags == ASSIMP_FLAGS ? preparsed.remove(Image.key(path)) : null;
+        if (scene == null) scene = aiImportFile(path, flags);
         if (scene == null) {
             throw new RuntimeException("Failed to load model: " + aiGetErrorString());
         }
 
         List<Mesh> meshes = new ArrayList<>();
         try {
-            prefetchTextures(scene, directory);
+            prefetchTextures(scene, directory);   // a no-op for images a loader thread already decoded
             processNode(scene.mRootNode(), scene, meshes, directory, entity);
         } finally {
-            aiReleaseImport(scene);
-            Image.clearCache();
+            releaseScene(scene);
+            // While a scene is loading, other models still need the images decoded for them.
+            if (!redegs.engine.engine.system.scene.SceneLoading.isBusy()) {
+                Image.clearCache();
+                TextureCache.clearPrepared();
+            }
         }
         return meshes;
+    }
+
+    // ---- Reading ahead (loader threads) ----
+
+    /** Models imported by {@link #preparse} and not built yet, by {@link Image#key}. */
+    private static final java.util.concurrent.ConcurrentHashMap<String, AIScene> preparsed = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A texture file a model uses, and how: colour, linear (normal map) or a bump slot (maybe a height map). */
+    public record TextureUse(String path, boolean linear, boolean bumpSlot) {}
+
+    /**
+     * The CPU part of {@link #load}, safe to run on any thread: imports the file with Assimp and keeps the
+     * result for the {@code load} that follows (on the GL thread). Returns the textures it uses, so they can be
+     * decoded in parallel too. Throws if the file can't be read.
+     */
+    public static List<TextureUse> preparse(String path) {
+        File file = new File(path);
+        if (!file.isFile()) throw new RuntimeException("Model file not found: " + path);
+        String directory = file.getParent() == null ? "." : file.getParent();
+        AIScene scene = aiImportFile(path, ASSIMP_FLAGS);
+        if (scene == null) throw new RuntimeException("Failed to load model " + path + ": " + aiGetErrorString());
+        // Copy the vertex and index data out now too: it's CPU work the GL thread would otherwise do.
+        for (int i = 0; i < scene.mNumMeshes(); i++) {
+            AIMesh m = AIMesh.create(scene.mMeshes().get(i));
+            meshData.put(m.address(), extractMesh(m));
+        }
+        AIScene old = preparsed.put(Image.key(path), scene);
+        if (old != null) releaseScene(old);
+
+        List<TextureUse> uses = new ArrayList<>();
+        for (int i = 0; i < scene.mNumMaterials(); i++) {
+            AIMaterial mat = AIMaterial.create(scene.mMaterials().get(i));
+            String d = texturePath(mat, aiTextureType_DIFFUSE, directory);
+            if (d != null) uses.add(new TextureUse(d, false, false));
+            String s = texturePath(mat, aiTextureType_SPECULAR, directory);
+            if (s != null) uses.add(new TextureUse(s, false, false));
+            String n = texturePath(mat, aiTextureType_NORMALS, directory);
+            if (n != null) {
+                uses.add(new TextureUse(n, true, false));
+            } else {
+                String h = texturePath(mat, aiTextureType_HEIGHT, directory);
+                if (h != null) uses.add(new TextureUse(h, true, true));
+            }
+        }
+        return uses;
+    }
+
+    /** Vertex/index data copied out of a read-ahead model's meshes, by the AIMesh's address. */
+    /** {@code packed}: the vertices interleaved for glBufferData (native memory: freed by the Mesh, or here if unused). */
+    private record MeshData(float[] positions, IntBuffer indices, java.nio.FloatBuffer packed) {
+        void free() {
+            org.lwjgl.system.MemoryUtil.memFree(packed);
+        }
+    }
+    private static final java.util.concurrent.ConcurrentHashMap<Long, MeshData> meshData = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Frees models that were read ahead but never built (a cancelled or failed load). */
+    public static void releasePreparsed() {
+        for (String k : new ArrayList<>(preparsed.keySet())) {
+            AIScene s = preparsed.remove(k);
+            if (s != null) releaseScene(s);
+        }
+        for (Long k : new ArrayList<>(meshData.keySet())) {
+            MeshData d = meshData.remove(k);
+            if (d != null) d.free();
+        }
+    }
+
+    /** Releases an Assimp scene and any mesh data still held for it. */
+    private static void releaseScene(AIScene scene) {
+        for (int i = 0; i < scene.mNumMeshes(); i++) {
+            MeshData d = meshData.remove(scene.mMeshes().get(i));
+            if (d != null) d.free();
+        }
+        aiReleaseImport(scene);
     }
 
     // ---- Node traversal ----
@@ -77,74 +158,64 @@ public class ModelLoader {
     // ---- Mesh processing ----
 
     private static Mesh processMesh(AIMesh aiMesh, AIScene scene, String directory, int entity) {
-        List<Vertex> vertices = extractVertices(aiMesh);
-        IntBuffer indices = extractIndices(aiMesh);
+        // Copied out on a loader thread already (preparse)? Then only the GPU upload is left.
+        MeshData pre = meshData.remove(aiMesh.address());
+        MeshData data = pre != null ? pre : extractMesh(aiMesh);
         Material material = extractMaterial(aiMesh, scene, directory, entity);
 
         ArrayList<Material> materials = new ArrayList<>();
         materials.add(material);
 
-        return new Mesh(vertices, indices, materials);
+        return new Mesh(data.positions(), data.indices(), materials, data.packed());
     }
 
-    private static List<Vertex> extractVertices(AIMesh aiMesh) {
-        List<Vertex> vertices = new ArrayList<>();
+    /**
+     * Copies a mesh out of Assimp: vertices interleaved straight into one native buffer (the GPU layout,
+     * {@link Vertex#FLOATS} floats each), positions into a plain array, and the indices. No per-vertex
+     * objects are made. Missing attributes are zero (colour: white).
+     */
+    private static MeshData extractMesh(AIMesh aiMesh) {
+        int n = aiMesh.mNumVertices();
+        AIVector3D.Buffer pos = aiMesh.mVertices();
+        AIVector3D.Buffer nor = aiMesh.mNormals();
+        AIVector3D.Buffer uv = aiMesh.mTextureCoords(0);
+        AIVector3D.Buffer tan = aiMesh.mTangents();
+        AIVector3D.Buffer bit = aiMesh.mBitangents();
+        org.lwjgl.assimp.AIColor4D.Buffer col = aiMesh.mColors(0);
 
-        AIVector3D.Buffer aiPositions = aiMesh.mVertices();
-        AIVector3D.Buffer aiNormals   = aiMesh.mNormals();
-        AIVector3D.Buffer aiTexCoords = aiMesh.mTextureCoords(0);
-        AIVector3D.Buffer aiTangent = aiMesh.mTangents();
-        AIVector3D.Buffer aibiTangent = aiMesh.mBitangents();
-
-
-        for (int i = 0; i < aiMesh.mNumVertices(); i++) {
-            AIVector3D v = aiPositions.get(i);
-            Vector3f position = new Vector3f(v.x(), v.y(), v.z());
-
-            Vector3f normal = new Vector3f(0, 0, 0);
-            if (aiNormals != null) {
-                AIVector3D n = aiNormals.get(i);
-                normal.set(n.x(), n.y(), n.z());
+        float[] positions = new float[n * 3];
+        java.nio.FloatBuffer packed = org.lwjgl.system.MemoryUtil.memCallocFloat(Math.max(n * Vertex.FLOATS, 1));
+        for (int i = 0; i < n; i++) {
+            int o = i * Vertex.FLOATS;
+            AIVector3D v = pos.get(i);
+            float x = v.x(), y = v.y(), z = v.z();
+            positions[i * 3] = x; positions[i * 3 + 1] = y; positions[i * 3 + 2] = z;
+            packed.put(o, x).put(o + 1, y).put(o + 2, z);
+            if (nor != null) { AIVector3D t = nor.get(i); packed.put(o + 3, t.x()).put(o + 4, t.y()).put(o + 5, t.z()); }
+            if (uv != null) { AIVector3D t = uv.get(i); packed.put(o + 6, t.x()).put(o + 7, t.y()); }
+            if (tan != null) { AIVector3D t = tan.get(i); packed.put(o + 8, t.x()).put(o + 9, t.y()).put(o + 10, t.z()); }
+            if (bit != null) { AIVector3D t = bit.get(i); packed.put(o + 11, t.x()).put(o + 12, t.y()).put(o + 13, t.z()); }
+            if (col != null) {
+                org.lwjgl.assimp.AIColor4D c = col.get(i);
+                packed.put(o + 14, c.r()).put(o + 15, c.g()).put(o + 16, c.b()).put(o + 17, c.a());
+            } else {
+                packed.put(o + 14, 1f).put(o + 15, 1f).put(o + 16, 1f).put(o + 17, 1f);   // white
             }
-
-            Vector2f uv = new Vector2f(0, 0);
-            if (aiTexCoords != null) {
-                AIVector3D t = aiTexCoords.get(i);
-                uv.set(t.x(), t.y());
-            }
-
-            Vector3f tangent = new Vector3f(0, 0, 0);
-            if (aiTangent != null) {
-                AIVector3D t = aiTangent.get(i);
-                tangent.set(t.x(), t.y(), t.z());
-            }
-
-            Vector3f bitangent = new Vector3f(0, 0, 0);
-            if (aibiTangent != null) {
-                AIVector3D t = aibiTangent.get(i);
-                bitangent.set(t.x(), t.y(), t.z());
-            }
-
-
-            vertices.add(Vertex.createVertex(position, normal, uv, tangent, bitangent));
         }
-
-        return vertices;
+        packed.limit(n * Vertex.FLOATS);
+        return new MeshData(positions, extractIndices(aiMesh), packed);
     }
 
     private static IntBuffer extractIndices(AIMesh aiMesh) {
-        List<Integer> indices = new ArrayList<>();
-
+        int count = 0;
+        AIFace.Buffer faces = aiMesh.mFaces();
+        for (int i = 0; i < aiMesh.mNumFaces(); i++) count += faces.get(i).mNumIndices();
+        IntBuffer buffer = BufferUtils.createIntBuffer(count);
         for (int i = 0; i < aiMesh.mNumFaces(); i++) {
-            AIFace face = aiMesh.mFaces().get(i);
+            AIFace face = faces.get(i);
             IntBuffer faceIndices = face.mIndices();
-            for (int j = 0; j < face.mNumIndices(); j++) {
-                indices.add(faceIndices.get(j));
-            }
+            for (int j = 0; j < face.mNumIndices(); j++) buffer.put(faceIndices.get(j));
         }
-
-        IntBuffer buffer = BufferUtils.createIntBuffer(indices.size());
-        for (int idx : indices) buffer.put(idx);
         buffer.flip();
         return buffer;
     }
@@ -210,7 +281,7 @@ public class ModelLoader {
             // Already converted (in the parallel prefetch, or by an earlier material using the same file)?
             Texture converted = AssetManager.get(Texture.class, Texture.cacheKey(resolved, true, true));
             if (converted != null) return converted;
-            if (Image.isGreyscale(Image.load(resolved))) return Texture.normalMapFromHeight(resolved, entity);
+            if (TextureCache.isHeightMap(resolved)) return Texture.normalMapFromHeight(resolved, entity);
         }
         // Shared: a file used by many materials becomes one GPU texture.
         return Texture.load(resolved, entity, linear);
@@ -218,8 +289,8 @@ public class ModelLoader {
 
     private static String resolveTexturePath(String texPath, String directory) {
         File file = new File(directory, texPath);
-        if (!file.exists()) file = new File(texPath);
-        return file.exists() ? file.getAbsolutePath() : null;
+        if (!redegs.engine.engine.system.asset.FileStatCache.exists(file)) file = new File(texPath);
+        return redegs.engine.engine.system.asset.FileStatCache.exists(file) ? file.getAbsolutePath() : null;
     }
 
     /** Path of a material's first texture of {@code type}, or null. */
@@ -240,6 +311,7 @@ public class ModelLoader {
      */
     private static void prefetchTextures(AIScene scene, String directory) {
         java.util.Set<String> images = new java.util.LinkedHashSet<>();
+        java.util.Set<String> normals = new java.util.LinkedHashSet<>();
         java.util.Set<String> heightMaps = new java.util.LinkedHashSet<>();
         for (int i = 0; i < scene.mNumMaterials(); i++) {
             AIMaterial mat = AIMaterial.create(scene.mMaterials().get(i));
@@ -247,7 +319,7 @@ public class ModelLoader {
             addIfNotLoaded(images, texturePath(mat, aiTextureType_SPECULAR, directory), false);
             String normal = texturePath(mat, aiTextureType_NORMALS, directory);
             if (normal != null) {
-                addIfNotLoaded(images, normal, true);
+                addIfNotLoaded(normals, normal, true);
             } else {
                 String height = texturePath(mat, aiTextureType_HEIGHT, directory);
                 if (height != null && AssetManager.get(Texture.class, Texture.cacheKey(height, true, true)) == null) {
@@ -255,7 +327,7 @@ public class ModelLoader {
                 }
             }
         }
-        Image.prefetch(images, heightMaps, Texture.HEIGHT_TO_NORMAL_STRENGTH);
+        TextureCache.prefetch(images, normals, heightMaps);
     }
 
     private static void addIfNotLoaded(java.util.Set<String> into, String path, boolean linear) {

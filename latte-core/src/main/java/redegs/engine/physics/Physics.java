@@ -66,8 +66,19 @@ public final class Physics {
         return world == null ? null : world.raycast(origin, direction, maxDistance, ignoreEntity);
     }
 
+    /** Gravity a new physics world starts with (from the project settings). */
+    private static final Vector3f defaultGravity = new Vector3f(0, PhysicsWorld.DEFAULT_GRAVITY, 0);
+
+    public static Vector3f getDefaultGravity() {
+        return new Vector3f(defaultGravity);
+    }
+
+    public static void setDefaultGravity(Vector3f gravity) {
+        defaultGravity.set(gravity);
+    }
+
     public static Vector3f getGravity() {
-        return world == null ? new Vector3f(0, PhysicsWorld.DEFAULT_GRAVITY, 0) : world.getGravity();
+        return world == null ? new Vector3f(defaultGravity) : world.getGravity();
     }
 
     public static void setGravity(Vector3f gravity) {

@@ -142,8 +142,14 @@ public class Engine {
         glfwSetKeyCallback(window, (w, key, scancode, action, mods) ->
                 dispatchKey(new KeyPressEvent(key, scancode, action, mods)));
         glfwSetFramebufferSizeCallback(window, (w, width, height) -> onFramebufferResize(width, height));
+        // Mouse for the game (UI layers installed later, like ImGui, chain to these and can keep events).
+        glfwSetMouseButtonCallback(window, (w, button, action, mods) -> dispatchMouseButton(button, action));
+        glfwSetScrollCallback(window, (w, dx, dy) -> dispatchScroll(dx, dy));
+        glfwSetCursorPosCallback(window, (w, x, y) -> Input.onCursor(x, y));
+        updateInputViewport();
 
         GL.createCapabilities();
+        redegs.engine.graphics.TextureCache.detectSupport();
         glViewport(0, 0, screenWidth, screenHeight);
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_DEBUG_OUTPUT);
@@ -183,6 +189,8 @@ public class Engine {
         while (!glfwWindowShouldClose(window)) {
             calculateDT();
             metrics.tick();
+            Input.beginFrame();
+            redegs.engine.engine.system.scene.SceneLoading.update();   // a background scene load, if any
 
             for (EngineLayer layer : layers) {
                 layer.onUpdate(delta_time);
@@ -226,6 +234,30 @@ public class Engine {
         }
     }
 
+    private void dispatchMouseButton(int button, int action) {
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            if (layers.get(i).onMouseButton(button, action)) return;
+        }
+        if (playing) Input.onMouseButton(button, action);
+    }
+
+    private void dispatchScroll(double dx, double dy) {
+        for (int i = layers.size() - 1; i >= 0; i--) {
+            if (layers.get(i).onScroll(dx, dy)) return;
+        }
+        if (playing) Input.onScroll(dx, dy);
+    }
+
+    /** Rendering to the window: the game's mouse coordinates are the window's (scaled to framebuffer pixels). */
+    private void updateInputViewport() {
+        if (!renderToScreen || window == NULL) return;
+        try (MemoryStack stack = stackPush()) {
+            IntBuffer w = stack.mallocInt(1), h = stack.mallocInt(1);
+            glfwGetWindowSize(window, w, h);
+            Input.setViewport(0, 0, w.get(0), h.get(0), screenWidth, screenHeight);
+        }
+    }
+
     private void dispatchKey(KeyPressEvent event) {
         // Top-most layer first; a layer can consume the event (e.g. the editor while typing).
         for (int i = layers.size() - 1; i >= 0; i--) {
@@ -246,6 +278,7 @@ public class Engine {
         screenHeight = height;
         if (renderToScreen) {
             renderer.resize(width, height);
+            updateInputViewport();
         }
         for (EngineLayer layer : layers) {
             layer.onResize(width, height);
@@ -282,11 +315,12 @@ public class Engine {
     // ------------------------------------------------------------------
 
     /** Loads a scene file and makes it the current scene. */
+    /**
+     * Loads a scene and makes it current before returning; the window doesn't redraw meanwhile. Prefer
+     * {@link redegs.engine.engine.system.scene.SceneLoading#start}, which loads in the background.
+     */
     public static Scene loadScene(String path) throws IOException {
-        Scene scene = getSceneLoader().LoadScene(path);
-        EntitySceneManager.getInstance().ReplaceScene(path, scene);
-        EntitySceneManager.getInstance().SetScene(path);
-        return scene;
+        return redegs.engine.engine.system.scene.SceneLoading.loadNow(path);
     }
 
     // ------------------------------------------------------------------

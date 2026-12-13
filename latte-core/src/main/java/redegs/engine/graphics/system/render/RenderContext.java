@@ -37,6 +37,13 @@ public class RenderContext {
     public List<BoundingBox> boundingBoxes = new ArrayList<>();
     public DirectionalLightSource dir_light;
     public Model selected_model;
+    /** Other selected models (multi-selection): outlined like selected_model, without its bounding box. */
+    public final java.util.Set<Model> outlined_models = new java.util.LinkedHashSet<>();
+
+    /** Gets the selection outline. */
+    public boolean isOutlined(Model m) {
+        return m != null && (m == selected_model || outlined_models.contains(m));
+    }
     public Camera selected_camera;
 
     public FrameBuffer gbuffer;
@@ -73,6 +80,9 @@ public class RenderContext {
     public boolean freezeCulling = false;
     /** Meshes drawn / considered last frame, per pass (point shadows count every cube face). */
     public int geometryDrawn, geometryTotal, sunShadowDrawn, sunShadowTotal, pointShadowDrawn, pointShadowTotal;
+    /** Static lights whose shadow map was reused this frame instead of redrawn; true if the sun's was. */
+    public int pointShadowCached;
+    public boolean sunShadowCached;
     /** Average the AO over recent frames (reprojected), which removes most of the remaining shimmer. */
     public boolean ssaoTemporal = true;
     /** How much of each new frame goes into the temporal average (lower = smoother, slower to react). */

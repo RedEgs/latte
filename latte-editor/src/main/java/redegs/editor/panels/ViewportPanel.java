@@ -8,6 +8,8 @@ import imgui.flag.ImGuiStyleVar;
 import imgui.flag.ImGuiWindowFlags;
 import redegs.Engine;
 import redegs.editor.EditorContext;
+import redegs.editor.ViewportPicker;
+import java.util.List;
 import imgui.extension.imguizmo.flag.Operation;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -68,6 +70,8 @@ public class ViewportPanel {
         // GL textures start bottom-left; flip V.
         ImGui.image(ctx.renderer().getOutputTexture(), w, h, 0, 1, 1, 0);
         imageRect[0] = x; imageRect[1] = y; imageRect[2] = w; imageRect[3] = h;
+        // The game's mouse coordinates are relative to this image (in its pixels).
+        redegs.engine.engine.system.Input.setViewport(x, y, w, h, ctx.renderer().getWidth(), ctx.renderer().getHeight());
 
         hovered = ImGui.isItemHovered();
         focused = ImGui.isWindowFocused();
@@ -78,10 +82,9 @@ public class ViewportPanel {
             ctx.camera().update(dt, flying, hovered);
             gizmo(ctx, x, y, w, h);
 
-            if (hovered && !flying && ImGui.isMouseClicked(ImGuiMouseButton.Left) && !ImGuizmo.isOver()) {
-                // Clicking empty viewport space clears the selection.
-                ctx.clearSelection();
-            }
+            leftMouse(ctx);
+            acceptDrops(ctx);
+            contextMenu.draw(ctx, this);
         } else {
             ctx.renderer().setCameraOverride(null);
             stopFlying();
@@ -90,16 +93,130 @@ public class ViewportPanel {
         ImGui.end();
     }
 
+    // Right button: a quick click opens the context menu, holding/dragging (or WASD while held) flies.
+    private boolean rightPending = false;
+    private double rightPressTime;
+    private float rightPressX, rightPressY;
+    private static final float FLY_DRAG_PX = 4f;
+    private static final double FLY_HOLD_SECONDS = 0.35;
+
     private void updateFlying(boolean hovered) {
-        if (!flying && hovered && ImGui.isMouseClicked(ImGuiMouseButton.Right)) {
-            flying = true;
-            glfwSetInputMode(Engine.getWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        if (!flying && !rightPending && hovered && ImGui.isMouseClicked(ImGuiMouseButton.Right)) {
+            rightPending = true;
+            rightPressTime = ImGui.getTime();
+            rightPressX = ImGui.getMousePosX();
+            rightPressY = ImGui.getMousePosY();
+        }
+        if (rightPending) {
+            if (!ImGui.isMouseDown(ImGuiMouseButton.Right)) {
+                rightPending = false;   // released without flying: a click
+                contextMenu.open(rightPressX, rightPressY);
+            } else if (ImGui.isMouseDragging(ImGuiMouseButton.Right, FLY_DRAG_PX)
+                    || ImGui.getTime() - rightPressTime > FLY_HOLD_SECONDS || movementKeyDown()) {
+                rightPending = false;
+                flying = true;
+                glfwSetInputMode(Engine.getWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            }
         } else if (flying && !ImGui.isMouseDown(ImGuiMouseButton.Right)) {
             stopFlying();
         }
     }
 
+    private static boolean movementKeyDown() {
+        for (int k : new int[]{imgui.flag.ImGuiKey.W, imgui.flag.ImGuiKey.A, imgui.flag.ImGuiKey.S,
+                imgui.flag.ImGuiKey.D, imgui.flag.ImGuiKey.Q, imgui.flag.ImGuiKey.E}) {
+            if (ImGui.isKeyDown(k)) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------
+    // Picking
+    // ------------------------------------------------------------------
+
+    private final ViewportContextMenu contextMenu = new ViewportContextMenu();
+    private float lastClickX = Float.NaN, lastClickY;
+
+    /**
+     * Selects what is under the cursor (nearest first). Clicking the same spot again steps to the next
+     * thing behind it, so overlapping objects can all be reached. Empty space clears the selection.
+     */
+    private void clickSelect(EditorContext ctx, float mx, float my, boolean add) {
+        List<ViewportPicker.Hit> hits = ViewportPicker.pickAll(ctx, mx, my, imageRect);
+        boolean sameSpot = Math.abs(mx - lastClickX) < 3f && Math.abs(my - lastClickY) < 3f;
+        lastClickX = mx;
+        lastClickY = my;
+        if (hits.isEmpty()) {
+            if (!add) ctx.clearSelection();
+            return;
+        }
+        int pick = hits.get(0).entity();
+        if (add) {
+            ctx.toggleSelect(pick);   // Ctrl/Shift+click: add or remove what is under the cursor
+            return;
+        }
+        if (sameSpot) {
+            int current = ctx.getSelectedEntity();
+            for (int i = 0; i < hits.size(); i++) {
+                if (hits.get(i).entity() == current) {
+                    pick = hits.get((i + 1) % hits.size()).entity();
+                    break;
+                }
+            }
+        }
+        ctx.select(pick);
+    }
+
+    // Left button: click to pick (Ctrl/Shift: add or remove), drag on the scene for a selection box.
+    private boolean leftPending, boxing;
+    private float leftX, leftY;
+
+    private void leftMouse(EditorContext ctx) {
+        if (hovered && !flying && ImGui.isMouseClicked(ImGuiMouseButton.Left) && !ImGuizmo.isOver() && !ImGuizmo.isUsing()) {
+            leftPending = true;
+            leftX = ImGui.getMousePosX();
+            leftY = ImGui.getMousePosY();
+        }
+        if (!leftPending) return;
+        float mx = ImGui.getMousePosX(), my = ImGui.getMousePosY();
+        if (ImGui.isMouseDown(ImGuiMouseButton.Left)) {
+            if (!boxing && (Math.abs(mx - leftX) > 4 || Math.abs(my - leftY) > 4)) boxing = true;
+            if (boxing) {
+                var dl = ImGui.getWindowDrawList();
+                float x0 = Math.min(leftX, mx), y0 = Math.min(leftY, my), x1 = Math.max(leftX, mx), y1 = Math.max(leftY, my);
+                dl.addRectFilled(x0, y0, x1, y1, ImGui.colorConvertFloat4ToU32(0.35f, 0.6f, 1f, 0.15f));
+                dl.addRect(x0, y0, x1, y1, ImGui.colorConvertFloat4ToU32(0.45f, 0.7f, 1f, 0.9f));
+            }
+            return;
+        }
+        // Released.
+        leftPending = false;
+        boolean add = ImGui.getIO().getKeyCtrl() || ImGui.getIO().getKeyShift();
+        if (boxing) {
+            boxing = false;
+            List<Integer> inside = ViewportPicker.inRectangle(ctx, leftX, leftY, mx, my, imageRect);
+            if (add) ctx.addToSelection(inside);
+            else ctx.setSelection(inside);
+        } else {
+            clickSelect(ctx, leftX, leftY, add);
+        }
+    }
+
+    /** Files dragged in from the Project panel: models become new entities where they land. */
+    private void acceptDrops(EditorContext ctx) {
+        if (!ImGui.beginDragDropTarget()) return;
+        String path = ImGui.acceptDragDropPayload(ProjectPanel.FILE_PAYLOAD, String.class);
+        if (path != null) {
+            String type = redegs.engine.engine.system.project.AssetDatabase.typeOf(java.nio.file.Path.of(path));
+            if (type.equals("model")) contextMenu.dropModel(ctx, this, path, ImGui.getMousePosX(), ImGui.getMousePosY());
+            else if (type.equals("scene")) ctx.requestOpenScene(path);
+            else System.out.println("(Viewport) Drop a model or a scene here; " + java.nio.file.Path.of(path).getFileName() + " is a " + type + ".");
+        }
+        ImGui.endDragDropTarget();
+    }
+
     private void stopFlying() {
+        rightPending = false;
         if (flying) {
             flying = false;
             glfwSetInputMode(Engine.getWindow(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
@@ -142,6 +259,9 @@ public class ViewportPanel {
         // Decompose with JOML: ImGuizmo's decomposeMatrixToComponents uses a different Euler order
         // than Transform (rotateXYZ), which rewrote the rotation of multi-axis-rotated objects every frame.
         // Only the part the current tool edits is written back, so the rest never drifts.
+        Matrix4f worldBefore = new Matrix4f(parentWorld).mul(before);
+        Matrix4f worldAfter = new Matrix4f().set(matrix);
+        Vector3f scaleBefore = new Vector3f(t.scale);
         Matrix4f after = new Matrix4f(parentWorld).invert().mul(new Matrix4f().set(matrix));
         Vector3f pivotBefore = before.getTranslation(new Vector3f());
         Vector3f pivotAfter = after.getTranslation(new Vector3f());
@@ -168,6 +288,49 @@ public class ViewportPanel {
 
         t.updateModelMatrix();
         if (model != null) model.updateModelMatrix();
+        moveOthers(ctx, entity, op, worldBefore, worldAfter, scaleBefore, t.scale);
+    }
+
+    /**
+     * With several entities selected the gizmo sits on the primary one; the others follow: moved by the
+     * same amount, turned around the gizmo, or scaled by the same factor (each about its own origin).
+     * Children of selected entities move with their parent anyway, so they're skipped.
+     */
+    private static void moveOthers(EditorContext ctx, int primary, int op, Matrix4f w0, Matrix4f w1,
+                                   Vector3f scaleBefore, Vector3f scaleAfter) {
+        List<Integer> roots = ctx.selectionRoots();
+        if (roots.size() < 2) return;
+        Matrix4f delta = new Matrix4f(w1).mul(new Matrix4f(w0).invert());
+        for (int e : roots) {
+            if (e == primary) continue;
+            Transform o = ctx.transformOf(e);
+            if (o == null) continue;
+            Matrix4f parentWorld = o.getParentWorldMatrix();
+            Matrix4f parentInv = new Matrix4f(parentWorld).invert();
+            if (op == Operation.TRANSLATE) {
+                Vector3f d = w1.getTranslation(new Vector3f()).sub(w0.getTranslation(new Vector3f()));
+                parentInv.transformDirection(d);
+                o.position.add(d);
+            } else if (op == Operation.ROTATE) {
+                Matrix4f world = new Matrix4f(parentWorld).mul(o.getLocalMatrix(new Matrix4f()));
+                Matrix4f local = new Matrix4f(parentInv).mul(new Matrix4f(delta).mul(world));
+                local.getTranslation(o.position);
+                Vector3f euler = local.normalize3x3(new Matrix4f()).getEulerAnglesXYZ(new Vector3f());
+                o.rotation.set((float) Math.toDegrees(euler.x), (float) Math.toDegrees(euler.y), (float) Math.toDegrees(euler.z));
+            } else if (op == Operation.SCALE) {
+                o.scale.set(
+                        o.scale.x * ratio(scaleAfter.x, scaleBefore.x),
+                        o.scale.y * ratio(scaleAfter.y, scaleBefore.y),
+                        o.scale.z * ratio(scaleAfter.z, scaleBefore.z));
+            }
+            o.updateModelMatrix();
+            Model m = ctx.esm().getComponent(e, Model.class);
+            if (m != null) m.updateModelMatrix();
+        }
+    }
+
+    private static float ratio(float after, float before) {
+        return Math.abs(before) < 1e-6f ? 1f : after / before;
     }
 
     public float[] getImageRect() {

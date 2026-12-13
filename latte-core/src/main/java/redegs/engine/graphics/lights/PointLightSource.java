@@ -75,6 +75,7 @@ public class PointLightSource extends LightSource {
         o.addProperty("intensity", intensity);
         o.addProperty("radius", radius);
         o.addProperty("castShadows", castShadows);
+        o.addProperty("static", isStatic);
         o.add("transform", transform.Save());
         return o;
     }
@@ -86,6 +87,7 @@ public class PointLightSource extends LightSource {
         intensity = data.get("intensity").getAsFloat();
         radius = data.get("radius").getAsFloat();
         castShadows = !data.has("castShadows") || data.get("castShadows").getAsBoolean();
+        isStatic = data.has("static") && data.get("static").getAsBoolean();
         transform.Load(data.getAsJsonObject("transform"));
     }
 

@@ -44,7 +44,7 @@ public class ScriptInspector extends ComponentInspector<Script> {
         if (ImGui.button("Open .lua ...")) {
             String path = FileDialogs.openFile("Select script", FileDialogs.assetDirectory("scripts"),
                     new String[]{"*.lua"}, "Lua scripts");
-            if (!FileDialogs.cancelled(path)) load(s, path);
+            if (!FileDialogs.cancelled(path)) load(s, redegs.editor.ProjectImport.file(path));
         }
         ImGui.sameLine();
         if (ImGui.button("New .lua ...")) {

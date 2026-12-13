@@ -144,7 +144,7 @@ public class Texture extends Component {
      */
     public Texture asNormalMap() {
         if (fromHeight || linear || location == null || texture_type != TextureType.IMAGE) return this;
-        return Image.isGreyscale(Image.load(location)) ? normalMapFromHeight(location, entity) : asLinear();
+        return TextureCache.isHeightMap(location) ? normalMapFromHeight(location, entity) : asLinear();
     }
 
     public boolean isFromHeight() {
@@ -164,6 +164,10 @@ public class Texture extends Component {
         location = path;
         linear = true;
         fromHeight = true;
+        if (uploadBaked(path)) {
+            AssetManager.register(cacheKey(path, true, true), this);
+            return;
+        }
         // Usually generated in parallel by Image.prefetch during the load; otherwise generate it now.
         Image normalMap = Image.getCached(Image.key(path) + Image.NORMAL_FROM_HEIGHT);
         if (normalMap == null) normalMap = Image.heightToNormal(Image.load(path), HEIGHT_TO_NORMAL_STRENGTH);
@@ -421,11 +425,42 @@ public class Texture extends Component {
         fromFile(path_to_texture, TextureType.IMAGE, null);
     }
 
+    /** Uploads the baked (compressed, mipmapped) version from {@link TextureCache} if there is one. */
+    private boolean uploadBaked(String path) {
+        TextureCache.Baked baked = TextureCache.take(path, linear, fromHeight);
+        if (baked == null) return false;
+        try {
+            bind();
+            baked.upload();
+            applyTextureParameters();
+            unbind();
+            width = baked.width;
+            height = baked.height;
+            compressed = true;
+            setup = true;
+            image = null;
+            return true;
+        } finally {
+            baked.free();
+        }
+    }
+
+    /** Uploaded from a baked, block-compressed cache file. */
+    private boolean compressed;
+
+    public boolean isCompressed() {
+        return compressed;
+    }
+
     private void fromFile(String path_to_texture, TextureType type, Cubemap.Face face) {
         location = path_to_texture;
         if (this.setup) {
             System.err.println("Cannot load texture from file on already existing texture.");
         };
+        if (type == TextureType.IMAGE && uploadBaked(path_to_texture)) {
+            AssetManager.register(cacheKey(location, linear, false), this);
+            return;
+        }
 
         image = Image.load(path_to_texture); // decoded in parallel by Image.prefetch when part of a bigger load
         ByteBuffer bytes = image.getByteBuffer();
@@ -760,6 +795,18 @@ public class Texture extends Component {
             flatNormal.createSolidColor(128, 128, 255, 255);
         }
         return flatNormal;
+    }
+
+    private static final java.util.Map<Integer, Texture> SOLID = new java.util.HashMap<>();
+
+    /** A shared 1x1 texture of one colour (0..255 per channel), for shader parameter defaults. GL thread. */
+    public static Texture solid(int r, int g, int b, int a) {
+        int key = (r & 255) << 24 | (g & 255) << 16 | (b & 255) << 8 | (a & 255);
+        return SOLID.computeIfAbsent(key, k -> {
+            Texture t = new Texture(-1);
+            t.createSolidColor(r, g, b, a);
+            return t;
+        });
     }
 
     public static Texture empty(int entity) {

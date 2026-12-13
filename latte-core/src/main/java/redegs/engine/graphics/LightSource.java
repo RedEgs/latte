@@ -11,6 +11,12 @@ public class LightSource extends Component {
     public Vector3f position;
     public Vector3f color;
     public float intensity;
+    /**
+     * Static lights keep their shadow map and redraw it only when the light, or something in its range,
+     * moves or changes. Dynamic lights redraw it every frame (for shadows of things the engine can't see
+     * change, like animated meshes; or to keep the cost the same every frame).
+     */
+    public boolean isStatic = false;
 
     protected Transform transform;
     protected boolean _ownsTransform = false;
@@ -95,6 +101,16 @@ public class LightSource extends Component {
     @LuaExpose
     public void setColor(float r, float g, float b) {
         color.set(r, g, b);
+    }
+
+    @LuaExpose
+    public boolean getStatic() {
+        return isStatic;
+    }
+
+    @LuaExpose
+    public void setStatic(boolean isStatic) {
+        this.isStatic = isStatic;
     }
 
     @LuaExpose

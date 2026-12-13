@@ -4,6 +4,7 @@ import redegs.engine.engine.components.ControllableCamera;
 import redegs.engine.engine.system.component.Component;
 import redegs.engine.engine.system.component.ComponentStore;
 import redegs.engine.engine.system.component.PendingEntityStaging;
+import redegs.engine.engine.system.scene.EntityInfo;
 import redegs.engine.engine.system.scene.Scene;
 import redegs.engine.engine.system.scene.SceneRegistry;
 import redegs.engine.engine.system.scene.SceneRenderSync;
@@ -18,6 +19,14 @@ public final class EntitySceneManager {
 
     private final SceneRegistry sceneRegistry = new SceneRegistry();
     private final PendingEntityStaging staging = new PendingEntityStaging();
+
+    /** Length of one gameplay/physics step, in seconds. Steps run at this rate whatever the frame rate. */
+    public static float FIXED_TIMESTEP = 1f / 60f;
+    /** Most steps in one frame; after a long stall the rest is dropped (the game slows instead of freezing). */
+    public static int MAX_STEPS_PER_FRAME = 5;
+    /** Time not yet simulated, carried to the next frame (always less than one step after a frame). */
+    private double accumulator = 0;
+    private float interpolationAlpha = 0;
 
     private Renderer current_renderer;
     private SceneRenderSync renderSync;
@@ -39,6 +48,11 @@ public final class EntitySceneManager {
         loadingScene = null;
     }
 
+    /** How far the current frame is between the last fixed step and the next (0..1). */
+    public float getInterpolationAlpha() {
+        return interpolationAlpha;
+    }
+
     private Scene activeScene() {
         return loadingScene != null ? loadingScene : sceneRegistry.getCurrentScene();
     }
@@ -58,9 +72,31 @@ public final class EntitySceneManager {
         Scene scene = sceneRegistry.getCurrentScene();
 
         if (scene != null) {
+            // Procedural meshes whose recipe changed are rebuilt first, so physics and rendering see the new shape.
+            redegs.engine.graphics.procedural.ProceduralMesh.syncAll(scene);
+            // Fixed steps first (OnFixedUpdate, then physics), as many as the elapsed time covers, then the
+            // per-frame OnUpdate. Physics-driven Transforms are shown blended between the last two steps.
+            redegs.engine.physics.Physics.beginFrame(scene);
+            int steps = 0;
+            if (redegs.Engine.isPlaying()) {
+                accumulator += delta_time;
+                while (accumulator >= FIXED_TIMESTEP && steps < MAX_STEPS_PER_FRAME) {
+                    scene.FixedUpdate(FIXED_TIMESTEP);
+                    redegs.engine.physics.Physics.step(FIXED_TIMESTEP);
+                    accumulator -= FIXED_TIMESTEP;
+                    steps++;
+                }
+                if (accumulator >= FIXED_TIMESTEP) accumulator %= FIXED_TIMESTEP; // fell behind: drop the backlog
+                interpolationAlpha = (float) (accumulator / FIXED_TIMESTEP);
+            } else {
+                accumulator = 0;
+                interpolationAlpha = 0;
+            }
+            redegs.engine.physics.Physics.endFrame(interpolationAlpha, steps);
+
+            redegs.engine.engine.system.script.ScriptManager.preUpdate(scene);   // OnEnable/OnDisable, input events
             scene.Update(delta_time, elapsed_time);
-            // After scripts (they set velocities / move things), before rendering reads the transforms.
-            redegs.engine.physics.Physics.update(scene, (float) delta_time);
+            redegs.engine.engine.system.script.ScriptManager.lateUpdate(scene);
             if (renderSync != null) {
                 renderSync.sync(scene);
             }
@@ -91,13 +127,23 @@ public final class EntitySceneManager {
 
     /** Adds a scene, replacing any scene already registered under that name (e.g. reopening a file). */
     public void ReplaceScene(String name, Scene scene) {
+        Scene previous = sceneRegistry.getScene(name);
         boolean wasCurrent = sceneRegistry.getCurrentScene() != null
-                && sceneRegistry.getCurrentScene() == sceneRegistry.getScene(name);
+                && sceneRegistry.getCurrentScene() == previous;
         sceneRegistry.putScene(name, scene);
+        if (previous != null && previous != scene) previous.dispose();   // e.g. the played scene after Stop
         if (wasCurrent || sceneRegistry.getCurrentScene() == scene) {
             sceneRegistry.setCurrentScene(name);
             activateScene(scene, name);
         }
+    }
+
+    /**
+     * Drops every loaded scene except the current one, freeing their GPU resources. For the editor,
+     * where opening a scene replaces the previous one instead of keeping both loaded.
+     */
+    public void unloadOtherScenes() {
+        for (Scene s : sceneRegistry.removeAllExcept(sceneRegistry.getCurrentScene())) s.dispose();
     }
 
     public void SetScene(String name) {
@@ -174,37 +220,69 @@ public final class EntitySceneManager {
         return entity;
     }
 
+    /**
+     * Destroys the entity and everything parented under it. During play this is deferred to the end of
+     * the current update (the entity is treated as gone straight away); in the editor it is immediate.
+     */
     public void deleteEntity(int entity) {
         Scene scene = activeScene();
         if (scene != null) {
-            List<?> comps = getComponents(entity);
-            for (var comp : comps) {
-                if (comp instanceof Component) {
-                    Component c = (Component) comp;
-                    c.OnDelete();
-                }
-
-                removeComponent(entity, comp.getClass());
-            }
-
+            scene.destroyEntity(entity);
             return;
         }
 
-        List<?> comps = staging.getComponents(entity);
-        for (var comp : comps) {
-            if (comp instanceof Component) {
-                Component c = (Component) comp;
-                c.OnDelete();
-            }
-            removeComponent(entity, comp.getClass());
+        for (var comp : staging.getComponents(entity)) {
+            if (comp instanceof Component c) c.OnDelete();
+            staging.getStore(comp.getClass()).remove(entity);
         }
+    }
+
+    public boolean isAlive(int entity) {
+        Scene scene = activeScene();
+        return scene != null ? scene.isAlive(entity) : entity >= 0 && entity < staging.getNextEntity();
+    }
+
+    /** Name, active flag and tags of an entity; null if there is no scene or the id was never used. */
+    public EntityInfo getEntityInfo(int entity) {
+        Scene scene = activeScene();
+        return scene != null ? scene.getEntityInfo(entity) : null;
+    }
+
+    /** Ids of all living entities, ascending. */
+    public List<Integer> entityIds() {
+        Scene scene = activeScene();
+        if (scene != null) return scene.entityIds();
+        List<Integer> ids = new ArrayList<>();
+        for (int i = 0; i < staging.getNextEntity(); i++) ids.add(i);
+        return ids;
+    }
+
+    public int findByName(String name) {
+        Scene scene = activeScene();
+        return scene != null ? scene.findByName(name) : -1;
+    }
+
+    public List<Integer> findAllByTag(String tag) {
+        Scene scene = activeScene();
+        return scene != null ? scene.findAllByTag(tag) : List.of();
+    }
+
+    public boolean isActiveInHierarchy(int entity) {
+        Scene scene = activeScene();
+        return scene == null || scene.isActiveInHierarchy(entity);
+    }
+
+    /** Every component of this type or a subclass, in entity id order. */
+    public <T> List<T> getAll(Class<T> type) {
+        Scene scene = activeScene();
+        return scene != null ? scene.getAll(type) : staging.getStore(type).toList();
     }
 
     @SuppressWarnings("unchecked")
     public <T> void addComponent(int entity, T component) {
         Scene scene = activeScene();
         if (scene != null) {
-            scene.getStore((Class<T>) component.getClass()).add(entity, component);
+            scene.addComponent(entity, component);
         } else {
             staging.addComponent(entity, component);
         }
@@ -214,53 +292,45 @@ public final class EntitySceneManager {
     public <T> T getOrAddComponent(int entity, T component) {
         @SuppressWarnings("unchecked")
         Class<T> type = (Class<T>) component.getClass();
-        if (hasComponent(entity, type)) {
-            return getComponent(entity, type);
-        }
+        T existing = getComponent(entity, type);
+        if (existing != null) return existing;
         addComponent(entity, component);
         return component;
     }
 
+    /** The entity's component of this type or a subclass of it (e.g. PointLightSource finds an AreaLightSource). */
     public <T> T getComponent(int entity, Class<T> type) {
         Scene scene = activeScene();
         if (scene != null) {
-            return scene.getStore(type).get(entity);
+            return scene.getComponent(entity, type);
         }
         return staging.getStore(type).get(entity);
     }
 
     public <T> boolean hasComponent(int entity, Class<T> type) {
-        Scene scene = activeScene();
-        if (scene != null) {
-            return scene.getStore(type).has(entity);
-        }
-        return staging.getStore(type).has(entity);
+        return getComponent(entity, type) != null;
     }
 
     public <T> void removeComponent(int entity, Class<T> type) {
         Scene scene = activeScene();
         if (scene != null) {
-            scene.getStore(type).remove(entity);
+            scene.removeComponent(entity, type);
         } else {
             staging.getStore(type).remove(entity);
         }
     }
 
 
+    /** One more than the highest entity id used (includes dead ids). Prefer {@link #entityIds()}. */
     public int getEntities() {
         Scene scene = activeScene();
         return (scene != null) ? scene.getEntities() : staging.getNextEntity();
     }
 
+    /** The entity's components, Transform first (see {@link Scene#getComponents}). */
     public List<?> getComponents(int entity) {
-        List<Object> objects = new ArrayList<>();
-        for (ComponentStore<?> cs : getStores().values()) {
-            Object c = cs.get(entity);
-            if (c != null) {
-                objects.add(c);
-            }
-        }
-        return objects;
+        Scene scene = activeScene();
+        return scene != null ? scene.getComponents(entity) : staging.getComponents(entity);
     }
 
     public HashMap<Class<?>, ComponentStore<?>> getStores() {

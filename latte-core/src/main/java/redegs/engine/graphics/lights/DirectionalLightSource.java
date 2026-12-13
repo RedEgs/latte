@@ -19,6 +19,8 @@ public class DirectionalLightSource extends Component {
     public Vector3f ambient;
     public Vector3f diffuse;
     public Vector3f specular;
+    /** Static: the sun's shadow cascades are redrawn only when they move (the camera or the sun turns) or a caster changes. */
+    public boolean isStatic = false;
 
     protected Transform transform;
     private boolean _ownsTransform = false;
@@ -108,6 +110,16 @@ public class DirectionalLightSource extends Component {
         );
     }
 
+    @LuaExpose
+    public boolean getStatic() {
+        return isStatic;
+    }
+
+    @LuaExpose
+    public void setStatic(boolean isStatic) {
+        this.isStatic = isStatic;
+    }
+
     @Override
     public JsonObject Save() {
         super.Save();
@@ -116,6 +128,7 @@ public class DirectionalLightSource extends Component {
         o.add("ambient", Save.Vec3ToJson(ambient));
         o.add("diffuse", Save.Vec3ToJson(diffuse));
         o.add("specular", Save.Vec3ToJson(specular));
+        o.addProperty("static", isStatic);
         return o;
     }
 
@@ -128,6 +141,7 @@ public class DirectionalLightSource extends Component {
         ambient = Save.JsonToVec3(data.getAsJsonObject("ambient"));
         diffuse    = Save.JsonToVec3(data.getAsJsonObject("diffuse"));
         specular    = Save.JsonToVec3(data.getAsJsonObject("specular"));
+        isStatic = data.has("static") && data.get("static").getAsBoolean();
 
     }
 

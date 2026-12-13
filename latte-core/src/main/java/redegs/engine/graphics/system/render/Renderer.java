@@ -103,7 +103,7 @@ public class Renderer<T extends Pipeline> {
     public void submitLight(PointLightSource light) {
         pipeline.getRenderContext().lights.add(light);
     }
-    public void submitLights(List<PointLightSource> lights) {
+    public void submitLights(List<? extends PointLightSource> lights) {
         pipeline.getRenderContext().lights.addAll(lights);
     }
     public void clearLights() {

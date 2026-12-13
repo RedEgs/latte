@@ -67,5 +67,21 @@
             <groupId>local.jars</groupId>
             <artifactId>lwjgl-assimp-natives-windows</artifactId>
         </dependency>
+        <dependency>
+            <groupId>local.jars</groupId>
+            <artifactId>lwjgl-stb</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>local.jars</groupId>
+            <artifactId>lwjgl-stb-natives-windows</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>local.jars</groupId>
+            <artifactId>lwjgl-tinyexr</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>local.jars</groupId>
+            <artifactId>lwjgl-tinyexr-natives-windows</artifactId>
+        </dependency>
     </dependencies>
 </project>

@@ -88,6 +88,16 @@ public class AssetManager {
     }
 
     public static void Load(JsonObject root) {
+        java.util.List<Runnable> steps = new java.util.ArrayList<>();
+        loadSteps(root, steps);
+        steps.forEach(Runnable::run);
+    }
+
+    /**
+     * {@link #Load} as one small step per asset, so a loader can spread the work (GPU uploads) over
+     * several frames. Run the steps in order, on the GL thread.
+     */
+    public static void loadSteps(JsonObject root, java.util.List<Runnable> out) {
         if (root == null) {
             return;
         }
@@ -97,12 +107,13 @@ public class AssetManager {
                 if (!element.isJsonObject()) {
                     continue;
                 }
-
                 JsonObject textureJson = element.getAsJsonObject();
-                Texture texture = Texture.fromJson(textureJson, -1);
-                // File textures are keyed by their (resolved) path; generated ones by the saved key.
-                String key = texture.getLocation() != null ? texture.getAssetKey() : assetKey(textureJson, texture.getAssetKey());
-                register(key, texture);
+                out.add(() -> {
+                    Texture texture = Texture.fromJson(textureJson, -1);
+                    // File textures are keyed by their (resolved) path; generated ones by the saved key.
+                    String key = texture.getLocation() != null ? texture.getAssetKey() : assetKey(textureJson, texture.getAssetKey());
+                    register(key, texture);
+                });
             }
         }
 
@@ -111,11 +122,12 @@ public class AssetManager {
                 if (!element.isJsonObject()) {
                     continue;
                 }
-
                 JsonObject materialJson = element.getAsJsonObject();
-                String key = assetKey(materialJson, "Material");
-                Material material = Material.fromJson(materialJson, -1, key);
-                register(key, material);
+                out.add(() -> {
+                    String key = assetKey(materialJson, "Material");
+                    Material material = Material.fromJson(materialJson, -1, key);
+                    register(key, material);
+                });
             }
         }
 
@@ -124,14 +136,14 @@ public class AssetManager {
                 if (!element.isJsonObject()) {
                     continue;
                 }
-
                 JsonObject modelJson = element.getAsJsonObject();
                 if (!modelJson.has("path") || modelJson.get("path").isJsonNull()) {
                     continue;
                 }
-
-                ModelAsset asset = new ModelAsset(Project.resolve(modelJson.get("path").getAsString()));
-                register(asset.getPath(), asset);
+                out.add(() -> {
+                    ModelAsset asset = new ModelAsset(Project.resolve(modelJson.get("path").getAsString()));
+                    register(asset.getPath(), asset);
+                });
             }
         }
     }

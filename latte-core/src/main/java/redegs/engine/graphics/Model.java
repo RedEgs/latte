@@ -132,18 +132,32 @@ public class Model extends Component {
         }
     }
 
+    @Override
+    public void restore(JsonObject data) {
+        String newLocation = data.has("location") && !data.get("location").isJsonNull()
+                ? Project.resolve(data.get("location").getAsString()) : null;
+        if (newLocation == null || !newLocation.equals(location)) {
+            Load(data);   // a different file: load it
+            return;
+        }
+        // Same file: the meshes stay, only the materials go back.
+        if (data.has("meshMaterials") && data.get("meshMaterials").isJsonArray()) {
+            loadMaterialOverrides(data.getAsJsonArray("meshMaterials"));
+        }
+    }
+
     public void Draw(Shader shader) {
         updateModelMatrix();
+        shader.setUniformMat4("model", getModelMatrix());
         for (Mesh m : meshes) {
-            shader.setUniformMat4("model", getModelMatrix());
             m.Draw(shader);
         }
     }
 
     public void DrawNoMaterials(Shader shader) {
         updateModelMatrix();
+        shader.setUniformMat4("model", getModelMatrix());
         for (Mesh m : meshes) {
-            shader.setUniformMat4("model", getModelMatrix());
             m.DrawNoMaterials(shader);
         }
     }
@@ -177,15 +191,8 @@ public class Model extends Component {
      * (set via centerOrigin()) applied first.
      */
     public void updateModelMatrix() {
-        transform.model_matrix.identity()
-                .translate(transform.position)
-                .rotateXYZ(
-                        (float) Math.toRadians(transform.rotation.x),
-                        (float) Math.toRadians(transform.rotation.y),
-                        (float) Math.toRadians(transform.rotation.z)
-                )
-                .scale(transform.scale)
-                .translate(originOffset);
+        // World matrix (through any parents), then the origin offset.
+        transform.model_matrix.set(transform.getWorldMatrix()).translate(originOffset);
     }
 
     @LuaExpose
@@ -194,11 +201,11 @@ public class Model extends Component {
         int totalVertices = 0;
 
         for (Mesh mesh : meshes) {
-            for (Vertex v : mesh.getVertices()) {
-                v.Position.rewind();
-                sum.x += v.Position.get();
-                sum.y += v.Position.get();
-                sum.z += v.Position.get();
+            float[] p = mesh.getPositions();
+            for (int i = 0; i + 2 < p.length; i += 3) {
+                sum.x += p[i];
+                sum.y += p[i + 1];
+                sum.z += p[i + 2];
                 totalVertices++;
             }
         }
@@ -219,16 +226,9 @@ public class Model extends Component {
         Vector3f min = new Vector3f(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE);
         Vector3f max = new Vector3f(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE);
 
-        for (Mesh mesh : meshes) {
-            for (Vertex v : mesh.getVertices()) {
-                v.Position.rewind();
-                float x = v.Position.get();
-                float y = v.Position.get();
-                float z = v.Position.get();
-
-                min.min(new Vector3f(x, y, z));
-                max.max(new Vector3f(x, y, z));
-            }
+        for (Mesh mesh : meshes) {   // each mesh already knows its bounds
+            min.min(mesh.getBoundsMin());
+            max.max(mesh.getBoundsMax());
         }
 
         cachedBoundingBox = new BoundingBox(min, max, entity);
@@ -325,7 +325,7 @@ public class Model extends Component {
                 Material loaded = mesh.materials.get(materialIndex);
                 Material saved = Material.fromJson(materialJson, entity, fallbackName);
                 // Saves from before normal maps have no "normal" entry: keep the one from the model file.
-                if (!materialJson.has("normal") && loaded != null && loaded.normal != null) {
+                if (!materialJson.has("normal") && !materialJson.has("file") && loaded != null && loaded.normal != null) {
                     saved.normal = loaded.normal;
                 }
                 mesh.materials.set(materialIndex, saved);
@@ -337,6 +337,19 @@ public class Model extends Component {
         this.meshes.add(mesh);
         invalidateBoundingBox();
         computeBoundingBox();
+    }
+
+    /**
+     * Replaces the meshes (e.g. with generated ones). The model doesn't own them: whoever made them frees
+     * them. Colliders built from this model's triangles are rebuilt.
+     */
+    public void setMeshes(List<Mesh> meshes) {
+        this.meshes.clear();
+        this.meshes.addAll(meshes);
+        invalidateBoundingBox();
+        computeBoundingBox();
+        redegs.engine.physics.Collider collider = entityGet(redegs.engine.physics.Collider.class);
+        if (collider != null) collider.geometryChanged();
     }
 
     public List<Mesh> getMeshes() {

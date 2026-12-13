@@ -2,146 +2,90 @@ package redegs.engine.graphics;
 
 import org.joml.Vector2f;
 import org.joml.Vector3f;
-import org.lwjgl.BufferUtils;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.FloatBuffer;
 import java.util.List;
 
+/**
+ * One vertex, stored as plain floats in the GPU's interleaved layout. (It used to hold five direct
+ * FloatBuffers per vertex: a large model made millions of them, and each one has a cleanup record
+ * the garbage collector must scan, which caused long GC pauses.)
+ */
 public class Vertex {
-    /** Floats per vertex in the interleaved GPU layout: position 3 + normal 3 + uv 2 + tangent 3 + bitangent 3. */
-    public static final int FLOATS = 14;
+    /**
+     * Floats per vertex in the interleaved GPU layout: position 3 + normal 3 + uv 2 + tangent 3 + bitangent 3
+     * + colour 4 (shader attribute location 5; white unless a mesh sets it).
+     */
+    public static final int FLOATS = 18;
     public static final int STRIDE_BYTES = FLOATS * Float.BYTES;
-    public transient FloatBuffer Position;
-    public transient FloatBuffer Normal;
-    public transient FloatBuffer UV;
-    public transient FloatBuffer Tangent;
-    public transient FloatBuffer biTangent;
+    public static final int POSITION = 0, NORMAL = 3, UV = 6, TANGENT = 8, BITANGENT = 11, COLOR = 14;
+
+    /** position, normal, uv, tangent, bitangent, colour */
+    public final float[] data = new float[FLOATS];
+
+    public Vertex() {
+        data[COLOR] = data[COLOR + 1] = data[COLOR + 2] = data[COLOR + 3] = 1f;
+    }
 
     public static Vertex createVertex(float px, float py, float pz,
-                                       float nx, float ny, float nz,
-                                       float u, float v) {
+                                      float nx, float ny, float nz,
+                                      float u, float v) {
         Vertex vertex = new Vertex();
-
-        vertex.Position = BufferUtils.createFloatBuffer(3);
-        vertex.Position.put(px).put(py).put(pz);
-        vertex.Position.rewind();
-
-        vertex.Normal = BufferUtils.createFloatBuffer(3);
-        vertex.Normal.put(nx).put(ny).put(nz);
-        vertex.Normal.rewind();
-
-        vertex.UV = BufferUtils.createFloatBuffer(2);
-        vertex.UV.put(u).put(v);
-        vertex.UV.rewind();
-
-        vertex.Tangent = BufferUtils.createFloatBuffer(3);
-        vertex.Tangent.put(nx).put(ny).put(nz);
-        vertex.Tangent.rewind();
-
-        vertex.biTangent = BufferUtils.createFloatBuffer(3);
-        vertex.biTangent.put(nx).put(ny).put(nz);
-        vertex.biTangent.rewind();
-
+        float[] d = vertex.data;
+        d[POSITION] = px; d[POSITION + 1] = py; d[POSITION + 2] = pz;
+        d[NORMAL] = nx; d[NORMAL + 1] = ny; d[NORMAL + 2] = nz;
+        d[UV] = u; d[UV + 1] = v;
+        // (as before: without real tangents, tangent and bitangent repeat the normal)
+        d[TANGENT] = nx; d[TANGENT + 1] = ny; d[TANGENT + 2] = nz;
+        d[BITANGENT] = nx; d[BITANGENT + 1] = ny; d[BITANGENT + 2] = nz;
         return vertex;
     }
 
     public static Vertex createVertex(Vector3f pos, Vector3f normal, Vector2f uv, Vector3f tangent, Vector3f bitangent) {
         Vertex vertex = new Vertex();
-
-        vertex.Position = BufferUtils.createFloatBuffer(3);
-        vertex.Position.put(pos.x).put(pos.y).put(pos.z);
-        vertex.Position.rewind();
-
-        vertex.Normal = BufferUtils.createFloatBuffer(3);
-        vertex.Normal.put(normal.x).put(normal.y).put(normal.z);
-        vertex.Normal.rewind();
-
-        vertex.UV = BufferUtils.createFloatBuffer(2);
-        vertex.UV.put(uv.x).put(uv.y);  // correct
-        vertex.UV.rewind();
-
-        vertex.Tangent = BufferUtils.createFloatBuffer(3);
-        vertex.Tangent.put(tangent.x).put(tangent.y).put(tangent.z);
-        vertex.Tangent.rewind();
-
-        vertex.biTangent = BufferUtils.createFloatBuffer(3);
-        vertex.biTangent.put(bitangent.x).put(bitangent.y).put(bitangent.z);
-        vertex.biTangent.rewind();
-
+        float[] d = vertex.data;
+        d[POSITION] = pos.x; d[POSITION + 1] = pos.y; d[POSITION + 2] = pos.z;
+        d[NORMAL] = normal.x; d[NORMAL + 1] = normal.y; d[NORMAL + 2] = normal.z;
+        d[UV] = uv.x; d[UV + 1] = uv.y;
+        d[TANGENT] = tangent.x; d[TANGENT + 1] = tangent.y; d[TANGENT + 2] = tangent.z;
+        d[BITANGENT] = bitangent.x; d[BITANGENT + 1] = bitangent.y; d[BITANGENT + 2] = bitangent.z;
         return vertex;
     }
 
-    public FloatBuffer toFloatBufferInterleaved() {
-        FloatBuffer interleaved = FloatBuffer.allocate(FLOATS);
+    public float x() { return data[POSITION]; }
+    public float y() { return data[POSITION + 1]; }
+    public float z() { return data[POSITION + 2]; }
 
-        // Copy position (3 floats)
-        interleaved.put(Position.duplicate());
-        // Copy normal (3 floats)
-        interleaved.put(Normal.duplicate());
-        // Copy UV (2 floats)
-        interleaved.put(UV.duplicate());
+    public Vector3f getPosition(Vector3f dest) { return dest.set(data[POSITION], data[POSITION + 1], data[POSITION + 2]); }
+    public Vector3f getNormal(Vector3f dest) { return dest.set(data[NORMAL], data[NORMAL + 1], data[NORMAL + 2]); }
+    public Vector2f getUV(Vector2f dest) { return dest.set(data[UV], data[UV + 1]); }
 
-        interleaved.put(Tangent.duplicate());
-
-        interleaved.put(biTangent.duplicate());
-        interleaved.rewind(); // Reset position for reading
-        return interleaved;
+    public Vertex setColor(float r, float g, float b, float a) {
+        data[COLOR] = r; data[COLOR + 1] = g; data[COLOR + 2] = b; data[COLOR + 3] = a;
+        return this;
     }
 
+    /** This vertex's floats (heap buffer). */
+    public FloatBuffer toFloatBufferInterleaved() {
+        return FloatBuffer.wrap(data.clone());
+    }
+
+    /** Positions only, x y z per vertex. */
+    public static float[] positionsOf(List<Vertex> vertices) {
+        float[] p = new float[vertices.size() * 3];
+        for (int i = 0; i < vertices.size(); i++) System.arraycopy(vertices.get(i).data, POSITION, p, i * 3, 3);
+        return p;
+    }
+
+    /**
+     * All vertices interleaved in one native buffer, ready for glBufferData. The caller must free it
+     * with MemoryUtil.memFree once uploaded (it isn't tracked by the garbage collector).
+     */
     public static FloatBuffer toFloatBufferInterleaved(List<Vertex> vertices) {
-        FloatBuffer buffer = BufferUtils.createFloatBuffer(vertices.size() * FLOATS);
-
-        for (int i = 0; i < vertices.size(); i++) {
-            Vertex v = vertices.get(i);
-
-            // Debug: print what we're about to put
-
-            // Get position data
-            v.Position.rewind();
-            float px = v.Position.get();
-            float py = v.Position.get();
-            float pz = v.Position.get();
-
-            // Get normal data
-            v.Normal.rewind();
-            float nx = v.Normal.get();
-            float ny = v.Normal.get();
-            float nz = v.Normal.get();
-
-            // Get UV data
-            v.UV.rewind();
-            float u = v.UV.get();
-            float vc = v.UV.get();  // rename to vc to avoid conflict with parameter
-
-            v.Tangent.rewind();
-            float tx = v.Tangent.get();
-            float ty = v.Tangent.get();
-            float tz = v.Tangent.get();
-
-            v.biTangent.rewind();
-            float btx = v.biTangent.get();
-            float bty = v.biTangent.get();
-            float btz = v.biTangent.get();
-
-            // Reset and put all data
-            v.Position.rewind();
-            v.Normal.rewind();
-            v.UV.rewind();
-            v.Tangent.rewind();
-            v.biTangent.rewind();
-
-            buffer.put(v.Position);
-            buffer.put(v.Normal);
-            buffer.put(v.UV);
-            buffer.put(v.Tangent);
-            buffer.put(v.biTangent);
-        }
-
-        buffer.rewind();
-
-        // Print final buffer
-
-        buffer.rewind();
+        FloatBuffer buffer = MemoryUtil.memAllocFloat(Math.max(vertices.size() * FLOATS, 1));
+        for (Vertex v : vertices) buffer.put(v.data);
+        buffer.flip();
         return buffer;
     }
 }

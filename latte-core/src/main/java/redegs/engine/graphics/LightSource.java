@@ -11,6 +11,12 @@ public class LightSource extends Component {
     public Vector3f position;
     public Vector3f color;
     public float intensity;
+    /**
+     * Static lights keep their shadow map and redraw it only when the light, or something in its range,
+     * moves or changes. Dynamic lights redraw it every frame (for shadows of things the engine can't see
+     * change, like animated meshes; or to keep the cost the same every frame).
+     */
+    public boolean isStatic = false;
 
     protected Transform transform;
     protected boolean _ownsTransform = false;
@@ -34,15 +40,17 @@ public class LightSource extends Component {
         this.intensity = intensity;
 
         if (entityHas(Transform.class)) {
+            // Added to an entity that is already placed: the light goes where the entity is
+            // (it used to move the entity to the light's default position, the origin).
             this.transform = entityGet(Transform.class);
             _ownsTransform = false;
-
+            this.position.set(transform.getWorldPosition());
         } else {
             this.transform = new Transform(entity);
             EntitySceneManager.getInstance().addComponent(entity, this.transform);
             _ownsTransform = true;
+            this.transform.position.set(position);
         }
-        this.transform.position.set(position);
     }
 
     @Override
@@ -96,6 +104,16 @@ public class LightSource extends Component {
     }
 
     @LuaExpose
+    public boolean getStatic() {
+        return isStatic;
+    }
+
+    @LuaExpose
+    public void setStatic(boolean isStatic) {
+        this.isStatic = isStatic;
+    }
+
+    @LuaExpose
     public float getIntensity() {
         return intensity;
     }
@@ -113,6 +131,6 @@ public class LightSource extends Component {
             this._ownsTransform = false;
         }
 
-        position.set(transform.position);
+        position.set(transform.getWorldPosition());
     }
 }

@@ -40,6 +40,19 @@ public class Collider extends Component {
     public float friction = 0.5f;
     /** Bounciness, 0..1. */
     public float restitution = 0.0f;
+    /**
+     * A trigger doesn't block anything: things pass through it, and scripts on both get
+     * OnTriggerEnter/OnTriggerExit instead of OnCollisionEnter/Exit.
+     */
+    public boolean isTrigger = false;
+
+    /** Goes up when the Model's shape changes, so MESH / CONVEX_HULL bodies are rebuilt. */
+    transient int geometryVersion;
+
+    /** The entity's Model changed shape: a MESH or CONVEX_HULL body is rebuilt on the next physics step. */
+    public void geometryChanged() {
+        geometryVersion++;
+    }
 
     /** Jolt body id while playing (-1 = none). Managed by {@link PhysicsWorld}. */
     transient int bodyId = -1;
@@ -56,7 +69,8 @@ public class Collider extends Component {
     /** Settings that, when changed during play, require the body to be rebuilt. */
     String signature() {
         return shape + "|" + halfExtents.x + "," + halfExtents.y + "," + halfExtents.z + "|" + radius + "|" + height
-                + "|" + offset.x + "," + offset.y + "," + offset.z + "|" + friction + "|" + restitution;
+                + "|" + offset.x + "," + offset.y + "," + offset.z + "|" + friction + "|" + restitution + "|" + isTrigger
+                + (shape == Shape.MESH || shape == Shape.CONVEX_HULL ? "|g" + geometryVersion : "");
     }
 
     /**
@@ -70,10 +84,10 @@ public class Collider extends Component {
         Vector3f min = new Vector3f(Float.MAX_VALUE), max = new Vector3f(-Float.MAX_VALUE);
         Vector3f origin = model.getOriginOffset();
         boolean any = false;
+        Vector3f q = new Vector3f();
         for (Mesh mesh : model.getMeshes()) {
-            for (Vertex v : mesh.getVertices()) {
-                FloatBuffer p = v.Position;
-                Vector3f q = new Vector3f(p.get(0), p.get(1), p.get(2)).add(origin);
+            for (int i = 0, n = mesh.getVertexCount(); i < n; i++) {
+                mesh.getPosition(i, q).add(origin);
                 min.min(q);
                 max.max(q);
                 any = true;
@@ -129,6 +143,16 @@ public class Collider extends Component {
         this.height = height;
     }
 
+    @LuaExpose
+    public boolean getIsTrigger() {
+        return isTrigger;
+    }
+
+    @LuaExpose
+    public void setIsTrigger(boolean trigger) {
+        isTrigger = trigger;
+    }
+
     @Override
     public JsonObject Save() {
         JsonObject o = new JsonObject();
@@ -139,6 +163,7 @@ public class Collider extends Component {
         o.add("offset", Save.Vec3ToJson(offset));
         o.addProperty("friction", friction);
         o.addProperty("restitution", restitution);
+        if (isTrigger) o.addProperty("isTrigger", true);
         return o;
     }
 
@@ -151,5 +176,6 @@ public class Collider extends Component {
         if (data.has("offset")) offset = Save.JsonToVec3(data.getAsJsonObject("offset"));
         if (data.has("friction")) friction = data.get("friction").getAsFloat();
         if (data.has("restitution")) restitution = data.get("restitution").getAsFloat();
+        isTrigger = data.has("isTrigger") && data.get("isTrigger").getAsBoolean();
     }
 }

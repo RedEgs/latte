@@ -18,9 +18,17 @@ import java.util.List;
 public class AssetsPanel {
     private Material selectedMaterial;
     private Texture selectedTexture;
+    private int dockId;
+
+    /** Dock node the Assets window is in (new bottom panels join it). */
+    public int getDockId() {
+        return dockId;
+    }
 
     public void draw(EditorContext ctx) {
-        if (!ImGui.begin("Assets")) {
+        boolean open = ImGui.begin("Assets");
+        dockId = ImGui.getWindowDockID();
+        if (!open) {
             ImGui.end();
             return;
         }
@@ -48,7 +56,7 @@ public class AssetsPanel {
         if (ImGui.button("Import model ...")) {
             String path = FileDialogs.openFile("Select model", FileDialogs.assetDirectory("meshes"),
                     new String[]{"*.gltf", "*.glb", "*.obj"}, "Model files (gltf, glb, obj)");
-            if (!FileDialogs.cancelled(path)) ModelAsset.importFile(path);
+            if (!FileDialogs.cancelled(path)) ModelAsset.importFile(redegs.editor.ProjectImport.file(path));
         }
 
         int entity = ctx.getSelectedEntity();
@@ -86,7 +94,7 @@ public class AssetsPanel {
         if (ImGui.button("Import texture ...")) {
             String path = FileDialogs.openFile("Select texture", FileDialogs.assetDirectory("textures"),
                     new String[]{"*.png", "*.jpg", "*.jpeg", "*.bmp"}, "Texture files");
-            if (!FileDialogs.cancelled(path)) selectedTexture = new Texture(path);
+            if (!FileDialogs.cancelled(path)) selectedTexture = new Texture(redegs.editor.ProjectImport.file(path));
         }
         ImGui.sameLine();
         if (ImGui.button("Black")) selectedTexture = Texture.black();

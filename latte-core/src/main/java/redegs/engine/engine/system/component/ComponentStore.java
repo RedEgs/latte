@@ -4,9 +4,16 @@ import java.util.*;
 
 public class ComponentStore<T> {
     private final Map<Integer, T> components = new HashMap<>();
+    /** Bumped on every add/remove, so the scene knows when its cached update order is stale. */
+    private int modCount;
 
     public void add(int entity, T component) {
         components.put(entity, component);
+        modCount++;
+    }
+
+    public int modCount() {
+        return modCount;
     }
 
     public T get(int entity) {
@@ -18,7 +25,7 @@ public class ComponentStore<T> {
     }
 
     public void remove(int entity) {
-        components.remove(entity);
+        if (components.remove(entity) != null) modCount++;
     }
 
     public boolean has(int entity) {

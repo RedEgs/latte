@@ -4,6 +4,7 @@ import redegs.engine.engine.system.project.Project;
 import com.google.gson.JsonObject;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaError;
+import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.jse.JsePlatform;
 import redegs.Engine;
@@ -15,6 +16,7 @@ import redegs.engine.engine.system.component.ComponentRegistry;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+@redegs.engine.engine.system.component.UpdateOrder(-100)   // before everything that reacts to what scripts change
 @ComponentMeta(name = "Script", category = "Scripting", description = "A Lua script responsible for controlling entity behaviour.")
 public class Script extends Component {
     protected String scriptName = "Script";
@@ -23,15 +25,46 @@ public class Script extends Component {
 
     protected Globals globals;
     protected LuaValue fnOnStart = LuaValue.NIL;
+    protected LuaValue fnOnFixedUpdate = LuaValue.NIL;
     protected LuaValue fnOnUpdate = LuaValue.NIL;
-    protected LuaValue fnOnDelete;
-    protected LuaValue fnOnDraw;
-    protected LuaValue fnOnQuit;
+    /** The engine callbacks ({@link ScriptAPI#CALLBACKS}) this script defines, by name. */
+    private final java.util.Map<String, LuaValue> callbacks = new java.util.HashMap<>();
+
+    /** Whether the entity was active last frame (for OnEnable/OnDisable). Managed by ScriptManager. */
+    boolean wasActive;
+    /** Seconds this script has been updated for (paused while its entity is switched off). */
+    private double clock;
+
+    /** A coroutine started with start(fn); resumed by the script's update once what it waits for is done. */
+    private static final class Co {
+        final org.luaj.vm2.LuaThread thread;
+        final LuaValue handle;
+        double wakeAt;          // waiting for clock >= wakeAt
+        int frames;             // or for this many more frames
+        LuaValue until;         // or until this returns true
+        Object[] stack;         // its line-hook frames while suspended
+        boolean done;
+        Co(org.luaj.vm2.LuaThread thread, LuaValue handle) { this.thread = thread; this.handle = handle; }
+    }
+    private final java.util.List<Co> coroutines = new java.util.ArrayList<>();
+    private Co running;   // the coroutine being resumed right now
+
+    /** after(seconds, fn) / every(seconds, fn). */
+    private static final class Timer {
+        final LuaValue fn;
+        double at;
+        final double interval;   // 0 = once
+        boolean cancelled;
+        Timer(LuaValue fn, double at, double interval) { this.fn = fn; this.at = at; this.interval = interval; }
+    }
+    private final java.util.List<Timer> timers = new java.util.ArrayList<>();
 
     protected boolean loaded = false;   // built (top-level code ran) and ready to start
     protected boolean started = false;  // OnStart has been called for the current build
     private boolean errored = false;    // stop calling into a script after it fails, until it's rebuilt
     private String lastError;
+    private LuaLineHook hook;
+    private static final java.util.regex.Pattern ERROR_AT = java.util.regex.Pattern.compile("^(.+?):(\\d+):?\\s+(.*)$", java.util.regex.Pattern.DOTALL);
 
 
     public Script(int entity) {
@@ -112,16 +145,23 @@ public class Script extends Component {
         refreshSourceFromFile();
         clearState();
         globals = JsePlatform.standardGlobals();
+        hook = new LuaLineHook();
+        globals.debuglib = hook;   // lines for print() and call stacks for errors
 
         try {
-            ScriptAPI.setupAPI(globals, entity);
+            ScriptAPI.setupAPI(globals, entity, this);
 
             // Build from the source string so scripts that only exist inside a scene file work too.
             LuaValue chunk = globals.load(source, "@" + getChunkName());
             chunk.call();
 
-            fnOnStart = globals.get("OnStart");
-            fnOnUpdate = globals.get("OnUpdate");
+            for (String name : ScriptAPI.CALLBACKS) {
+                LuaValue fn = globals.get(name);
+                if (fn.isfunction()) callbacks.put(name, fn);
+            }
+            fnOnStart = callbacks.getOrDefault("OnStart", LuaValue.NIL);
+            fnOnUpdate = callbacks.getOrDefault("OnUpdate", LuaValue.NIL);
+            fnOnFixedUpdate = callbacks.getOrDefault("OnFixedUpdate", LuaValue.NIL);
             loaded = true;
             return null;
         } catch (LuaError e) {
@@ -138,6 +178,14 @@ public class Script extends Component {
         lastError = null;
         fnOnStart = LuaValue.NIL;
         fnOnUpdate = LuaValue.NIL;
+        fnOnFixedUpdate = LuaValue.NIL;
+        callbacks.clear();
+        coroutines.clear();
+        timers.clear();
+        running = null;
+        clock = 0;
+        wasActive = false;
+        ScriptAPI.removeListeners(this);
     }
 
     /** Re-read the file so the editor's "Load" button and saved scenes see what was actually built. */
@@ -146,25 +194,48 @@ public class Script extends Component {
         try {
             source = Files.readString(Path.of(location));
         } catch (Exception e) {
-            System.err.println("(Script.java) Could not re-read " + location + ", using cached source instead.");
+            ScriptLog.warn("Could not re-read " + location + ", using the source saved in the scene.", location, getChunkName(), -1, entity);
         }
     }
 
     private LuaError fail(String phase, LuaError e) {
         errored = true;
         loaded = false;
-        String message = e.getMessage();
-        // LuaJ prefixes runtime errors with the raw chunk name ("@Script.lua:12 ..."); drop the '@'.
-        lastError = message != null && message.startsWith("@") ? message.substring(1) : message;
-        System.err.println("[Lua] " + getChunkName() + " (entity " + entity + ") failed in " + phase + ": " + lastError);
+        String message = e.getMessage() == null ? e.toString() : e.getMessage();
+        // The message ends with the Lua call stack (from LuaLineHook): keep that for the details.
+        String details = null;
+        int stack = message.indexOf("\nstack traceback:");
+        if (stack >= 0) {
+            details = message.substring(stack + 1).replace("@", "");
+            message = message.substring(0, stack);
+        }
+        // LuaJ prefixes errors with the raw chunk name ("@Script.lua:12 ..."); drop the '@'.
+        if (message.startsWith("@")) message = message.substring(1);
+        lastError = message;
+
+        int line = -1;
+        String text = message;
+        java.util.regex.Matcher m = ERROR_AT.matcher(message);
+        if (m.matches()) {
+            line = Integer.parseInt(m.group(2));
+            text = m.group(3);
+        }
+        String what = switch (phase) {
+            case "compile" -> "Syntax error: ";
+            case "build" -> "Error while loading the script: ";
+            default -> "Error in " + phase + ": ";
+        };
+        text = text.replaceAll("symbol \\d+ \\((.+?)\\)", "symbol '$1'");   // LuaJ: "unexpected symbol 61 (=)"
+        ScriptLog.error(what + text, details, location, getChunkName(), line, entity);
         return e;
     }
 
     /** Calls a Lua callback; an error disables this script (until rebuilt) instead of crashing the game loop. */
-    private void invoke(LuaValue fn, String phase, LuaValue arg) {
+    private void invoke(LuaValue fn, String phase, org.luaj.vm2.Varargs args) {
         if (fn == null || fn.isnil()) return;
+        if (hook != null) hook.reset();
         try {
-            fn.call(arg);
+            fn.invoke(args);
         } catch (LuaError e) {
             fail(phase, e);
         } catch (RuntimeException e) {
@@ -172,7 +243,155 @@ public class Script extends Component {
         }
     }
 
-    private String getChunkName() {
+    /** True while play is on and this script built without errors (callbacks can run). */
+    public boolean isLive() {
+        return loaded && !errored && Engine.isPlaying();
+    }
+
+    /** True if the script defines this engine callback (e.g. "OnTriggerEnter"). */
+    public boolean has(String callback) {
+        return callbacks.containsKey(callback);
+    }
+
+    /** Calls an engine callback (one of {@link ScriptAPI#CALLBACKS}) if the script defines it. */
+    public void fire(String callback, LuaValue... args) {
+        LuaValue fn = callbacks.get(callback);
+        if (fn == null || !isLive()) return;
+        invoke(fn, callback, LuaValue.varargsOf(args));
+    }
+
+    /**
+     * Calls any function in the script by name (entity:send("Damage", 10) runs the script's Damage(10)).
+     * Returns false if it has no such function.
+     */
+    public boolean call(String function, org.luaj.vm2.Varargs args) {
+        if (!isLive()) return false;
+        LuaValue fn = globals.get(function);
+        if (!fn.isfunction()) return false;
+        invoke(fn, function, args);
+        return true;
+    }
+
+    /** Calls a function value on behalf of this script (an event listener it registered). */
+    public void call(LuaValue fn, String phase, org.luaj.vm2.Varargs args) {
+        if (isLive()) invoke(fn, phase, args);
+    }
+
+    // ------------------------------------------------------------------
+    // Coroutines and timers
+    // ------------------------------------------------------------------
+
+    /** start(fn, ...): runs fn as a coroutine right away, up to its first wait. Returns a handle. */
+    LuaValue startCoroutine(LuaValue fn, org.luaj.vm2.Varargs args) {
+        LuaTable handle = new LuaTable();
+        Co co = new Co(new org.luaj.vm2.LuaThread(globals, fn.checkfunction()), handle);
+        handle.set("cancel", new org.luaj.vm2.lib.VarArgFunction() {
+            @Override public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs a) { co.done = true; return NIL; }
+        });
+        handle.set("isRunning", new org.luaj.vm2.lib.VarArgFunction() {
+            @Override public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs a) { return valueOf(!co.done); }
+        });
+        coroutines.add(co);
+        resume(co, args);
+        return handle;
+    }
+
+    /** What wait()/waitFrames()/waitUntil() call just before yielding: keeps the coroutine's call stack. */
+    void yielding(double seconds, int frames, LuaValue until) {
+        Co co = running;
+        if (co == null) throw new LuaError("wait() only works inside a coroutine: start(function() ... wait(1) ... end)");
+        co.wakeAt = seconds >= 0 ? clock + seconds : Double.NaN;
+        co.frames = frames;
+        co.until = until;
+        if (hook != null) co.stack = hook.snapshot(baseDepth);
+    }
+    private int baseDepth;
+
+    private void resume(Co co, org.luaj.vm2.Varargs args) {
+        if (co.done) return;
+        Co outer = running;
+        int outerBase = baseDepth;
+        running = co;
+        if (hook != null) {
+            baseDepth = hook.depth();
+            hook.pushAll(co.stack);
+        }
+        co.stack = null;
+        co.wakeAt = Double.NaN;
+        co.frames = 0;
+        co.until = null;
+        org.luaj.vm2.Varargs r;
+        try {
+            r = co.thread.resume(args);
+        } finally {
+            if (hook != null) hook.truncate(baseDepth);
+            running = outer;
+            baseDepth = outerBase;
+        }
+        if (!r.arg1().toboolean()) {
+            co.done = true;
+            fail("coroutine", new LuaError(r.arg(2).tojstring()));
+            return;
+        }
+        if (co.thread.getStatus().equals("dead")) co.done = true;
+    }
+
+    LuaValue addTimer(double seconds, LuaValue fn, boolean repeat) {
+        fn.checkfunction();
+        Timer t = new Timer(fn, clock + Math.max(seconds, 0), repeat ? Math.max(seconds, 1e-4) : 0);
+        timers.add(t);
+        LuaTable handle = new LuaTable();
+        handle.set("cancel", new org.luaj.vm2.lib.VarArgFunction() {
+            @Override public org.luaj.vm2.Varargs invoke(org.luaj.vm2.Varargs a) { t.cancelled = true; return NIL; }
+        });
+        return handle;
+    }
+
+    /** Runs due timers and resumes coroutines whose wait is over. Once per frame, after OnUpdate. */
+    private void runScheduled() {
+        if (!timers.isEmpty()) {
+            for (Timer t : new java.util.ArrayList<>(timers)) {
+                if (t.cancelled || clock < t.at) continue;
+                if (t.interval > 0) {
+                    t.at = Math.max(t.at + t.interval, clock);   // fell far behind: don't fire a burst
+                } else {
+                    t.cancelled = true;
+                }
+                invoke(t.fn, "timer", LuaValue.NONE);
+                if (errored) return;
+            }
+            timers.removeIf(t -> t.cancelled);
+        }
+        if (!coroutines.isEmpty()) {
+            for (Co co : new java.util.ArrayList<>(coroutines)) {
+                if (co.done) continue;
+                boolean ready;
+                if (co.until != null) {
+                    if (hook != null) hook.reset();
+                    try {
+                        ready = co.until.call().toboolean();
+                    } catch (LuaError e) {
+                        co.done = true;
+                        fail("waitUntil", e);
+                        return;
+                    }
+                } else if (co.frames > 0) {
+                    ready = --co.frames == 0;
+                } else {
+                    ready = Double.isNaN(co.wakeAt) || clock >= co.wakeAt;
+                }
+                if (ready) {
+                    if (hook != null) hook.reset();
+                    resume(co, LuaValue.NONE);
+                    if (errored) return;
+                }
+            }
+            coroutines.removeIf(co -> co.done);
+        }
+    }
+
+    /** The script's short name, e.g. "Player.lua". */
+    public String getChunkName() {
         if (location != null) {
             Path fileName = Path.of(location).getFileName();
             if (fileName != null) return fileName.toString();
@@ -212,7 +431,7 @@ public class Script extends Component {
                 ? Project.resolve(data.get("location").getAsString()) : null;
 
         if (location != null && !Files.isRegularFile(Path.of(location))) {
-            System.err.println("(Script.java) Lua file " + location + " not found, using the source saved in the scene.");
+            ScriptLog.warn("Lua file " + location + " not found, using the source saved in the scene.", null, getChunkName(), -1, entity);
         } else {
             refreshSourceFromFile();
         }
@@ -224,15 +443,43 @@ public class Script extends Component {
     public void OnUpdate() {
         super.OnUpdate();
 
+        if (!started) OnStart();   // e.g. its entity was switched off when play began
         if (!loaded || errored || !started || !Engine.isPlaying()) return;
+        clock += Engine.getDeltaTime();
         invoke(fnOnUpdate, "OnUpdate", LuaValue.valueOf(Engine.getDeltaTime()));
+        if (!errored) runScheduled();
+    }
+
+    /** The component (or its entity) was destroyed: OnDestroy, and its listeners, timers and coroutines go. */
+    @Override
+    public void OnDelete() {
+        super.OnDelete();
+        if (started) fire("OnDestroy");
+        coroutines.clear();
+        timers.clear();
+        ScriptAPI.removeListeners(this);
+    }
+
+    /** Play is stopping. */
+    void stopping() {
+        if (started) fire("OnStop");
+        coroutines.clear();
+        timers.clear();
+    }
+
+    /** Lua OnFixedUpdate(dt): at a fixed rate, before each physics step. Use it for forces and movement. */
+    @Override
+    public void OnFixedUpdate(float dt) {
+        if (!started) OnStart();
+        if (!loaded || errored || !started || !Engine.isPlaying()) return;
+        invoke(fnOnFixedUpdate, "OnFixedUpdate", LuaValue.valueOf(dt));
     }
 
     /** Calls OnStart once per build. */
     public void OnStart() {
         if (!loaded || errored || started || !Engine.isPlaying()) return;
         started = true;
-        invoke(fnOnStart, "OnStart", LuaValue.NIL);
+        invoke(fnOnStart, "OnStart", LuaValue.NONE);
     }
 
     /** For unsaved scripts (no file): lets the editor hand over its text before compiling. */

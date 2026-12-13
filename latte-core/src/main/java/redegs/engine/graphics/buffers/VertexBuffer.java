@@ -1,6 +1,5 @@
 package redegs.engine.graphics.buffers;
 
-import org.lwjgl.BufferUtils;
 import redegs.engine.graphics.Vertex;
 
 import java.nio.FloatBuffer;
@@ -25,6 +24,12 @@ public class VertexBuffer {
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 
+    /** Frees the GL buffer. It must not be used afterwards. */
+    public void destroy() {
+        if (id != 0) glDeleteBuffers(id);
+        id = 0;
+    }
+
     public void setLayout(int location, int size, int glEnumType, boolean normalized, int stride, int pointer) {
         glVertexAttribPointer(location, size, glEnumType, normalized, stride, pointer);
         glEnableVertexAttribArray(location);
@@ -44,13 +49,11 @@ public class VertexBuffer {
 
     public void setBufferData(List<Vertex> vertices) {
         FloatBuffer buffer = Vertex.toFloatBufferInterleaved(vertices);
-        if (!buffer.isDirect()) {
-            FloatBuffer directBuffer = BufferUtils.createFloatBuffer(buffer.capacity());
-            directBuffer.put(buffer);
-            directBuffer.rewind();
-            buffer = directBuffer;
+        try {
+            bind();
+            glBufferData(GL_ARRAY_BUFFER, buffer, GL_STATIC_DRAW);
+        } finally {
+            org.lwjgl.system.MemoryUtil.memFree(buffer);   // GL has copied it
         }
-        bind();
-        glBufferData(GL_ARRAY_BUFFER, buffer, GL_STATIC_DRAW);
     }
 }

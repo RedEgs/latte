@@ -33,6 +33,13 @@ public final class LuaVector3f {
 
     private LuaVector3f() {}
 
+    /** Names of the vector methods (v:length() etc.), for tools. */
+    public static java.util.List<String> methodNames() {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (LuaValue k : METHODS.keys()) names.add(k.tojstring());
+        return names;
+    }
+
     public static LuaValue create(Vector3f v) {
         LuaTable t = new LuaTable();
         t.rawset(JAVA, LuaValue.userdataOf(v));

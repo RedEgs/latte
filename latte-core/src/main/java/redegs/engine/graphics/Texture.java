@@ -41,6 +41,12 @@ public class Texture extends Component {
         NORMALS,
         /** Final image stored sRGB-encoded; sampled without decoding so UI shows it as the window would. */
         SRGB_COLOR,
+        /** Linear HDR colour (RGBA16F): the lit scene before tone mapping. Linear filtering, clamped edges. */
+        HDR_COLOR,
+        /** Linear HDR colour without alpha (R11F_G11F_B10F, half the memory): bloom mip chain. */
+        HDR_RGB,
+        /** 8-bit colour with linear filtering and clamped edges (holds the tone-mapped, gamma-encoded image). */
+        LDR_COLOR,
     }
 
     public enum TextureType {
@@ -138,7 +144,7 @@ public class Texture extends Component {
      */
     public Texture asNormalMap() {
         if (fromHeight || linear || location == null || texture_type != TextureType.IMAGE) return this;
-        return Image.isGreyscale(Image.load(location)) ? normalMapFromHeight(location, entity) : asLinear();
+        return TextureCache.isHeightMap(location) ? normalMapFromHeight(location, entity) : asLinear();
     }
 
     public boolean isFromHeight() {
@@ -158,6 +164,10 @@ public class Texture extends Component {
         location = path;
         linear = true;
         fromHeight = true;
+        if (uploadBaked(path)) {
+            AssetManager.register(cacheKey(path, true, true), this);
+            return;
+        }
         // Usually generated in parallel by Image.prefetch during the load; otherwise generate it now.
         Image normalMap = Image.getCached(Image.key(path) + Image.NORMAL_FROM_HEIGHT);
         if (normalMap == null) normalMap = Image.heightToNormal(Image.load(path), HEIGHT_TO_NORMAL_STRENGTH);
@@ -283,7 +293,7 @@ public class Texture extends Component {
             if (location == null && generatedKind == null && image != null)
                 o.addProperty("data", Base64.getEncoder().encodeToString(image.toBytes()));
         } catch (Exception e) {
-            System.out.println("failed to write ot img ");
+            System.err.println("(Texture) Could not embed generated image data in the save: " + e);
         }
 
         return o;
@@ -415,11 +425,42 @@ public class Texture extends Component {
         fromFile(path_to_texture, TextureType.IMAGE, null);
     }
 
+    /** Uploads the baked (compressed, mipmapped) version from {@link TextureCache} if there is one. */
+    private boolean uploadBaked(String path) {
+        TextureCache.Baked baked = TextureCache.take(path, linear, fromHeight);
+        if (baked == null) return false;
+        try {
+            bind();
+            baked.upload();
+            applyTextureParameters();
+            unbind();
+            width = baked.width;
+            height = baked.height;
+            compressed = true;
+            setup = true;
+            image = null;
+            return true;
+        } finally {
+            baked.free();
+        }
+    }
+
+    /** Uploaded from a baked, block-compressed cache file. */
+    private boolean compressed;
+
+    public boolean isCompressed() {
+        return compressed;
+    }
+
     private void fromFile(String path_to_texture, TextureType type, Cubemap.Face face) {
         location = path_to_texture;
         if (this.setup) {
             System.err.println("Cannot load texture from file on already existing texture.");
         };
+        if (type == TextureType.IMAGE && uploadBaked(path_to_texture)) {
+            AssetManager.register(cacheKey(location, linear, false), this);
+            return;
+        }
 
         image = Image.load(path_to_texture); // decoded in parallel by Image.prefetch when part of a bigger load
         ByteBuffer bytes = image.getByteBuffer();
@@ -533,6 +574,20 @@ public class Texture extends Component {
                 glTexParameteri(GL_TEXTURE_2D, EXTTextureSRGBDecode.GL_TEXTURE_SRGB_DECODE_EXT, EXTTextureSRGBDecode.GL_SKIP_DECODE_EXT);
             }
         }
+        else if (this.attachment_type == AttachmentType.HDR_COLOR || this.attachment_type == AttachmentType.HDR_RGB
+                || this.attachment_type == AttachmentType.LDR_COLOR) {
+            if (this.attachment_type == AttachmentType.HDR_COLOR) {
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width, height, 0, GL_RGBA, GL_FLOAT, (ByteBuffer) null);
+            } else if (this.attachment_type == AttachmentType.HDR_RGB) {
+                glTexImage2D(GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL30C.GL_R11F_G11F_B10F, width, height, 0, GL_RGB, GL_FLOAT, (ByteBuffer) null);
+            } else {
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, (ByteBuffer) null);
+            }
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
         else { // COLOR type
             glTexImage2D(
                     GL_TEXTURE_2D,
@@ -626,6 +681,11 @@ public class Texture extends Component {
     public String getLocation() {return location; }
 
     public Image getImage() { return image; }
+
+    /** Drops the decoded pixels if they can be re-read from the file (saves store the path, not the pixels). */
+    public void releaseImageIfReloadable() {
+        if (location != null && !location.isBlank()) image = null;
+    }
 
     public String getAssetKey() {
         if (location != null && !location.isBlank()) {
@@ -735,6 +795,18 @@ public class Texture extends Component {
             flatNormal.createSolidColor(128, 128, 255, 255);
         }
         return flatNormal;
+    }
+
+    private static final java.util.Map<Integer, Texture> SOLID = new java.util.HashMap<>();
+
+    /** A shared 1x1 texture of one colour (0..255 per channel), for shader parameter defaults. GL thread. */
+    public static Texture solid(int r, int g, int b, int a) {
+        int key = (r & 255) << 24 | (g & 255) << 16 | (b & 255) << 8 | (a & 255);
+        return SOLID.computeIfAbsent(key, k -> {
+            Texture t = new Texture(-1);
+            t.createSolidColor(r, g, b, a);
+            return t;
+        });
     }
 
     public static Texture empty(int entity) {

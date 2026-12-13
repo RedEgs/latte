@@ -100,11 +100,10 @@ public class DebugPass extends RenderPass {
 //            glDepthMask(true);
 //        }
 
-        if (render_context.selected_model != null)
-            highlighted_model = render_context.selected_model;
-        else {
-            return;
-        };
+        java.util.List<Model> outlined = new java.util.ArrayList<>(render_context.outlined_models);
+        if (render_context.selected_model != null) outlined.add(render_context.selected_model);
+        if (outlined.isEmpty()) return;
+        highlighted_model = render_context.selected_model;
 
         glEnable(GL_STENCIL_TEST);
         glEnable(GL_BLEND);
@@ -117,7 +116,7 @@ public class DebugPass extends RenderPass {
         glStencilMask(0xFF);
 
         shader.use();
-        highlighted_model.DrawNoMaterials(shader);
+        for (Model m : outlined) m.DrawNoMaterials(shader);
 
         glStencilMask(0xFF);
         glStencilFunc(GL_ALWAYS, 0, 0xFF);

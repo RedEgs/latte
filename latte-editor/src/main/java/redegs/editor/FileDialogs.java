@@ -126,6 +126,21 @@ public final class FileDialogs {
     }
 
 
+    /** Yes/No question. True for Yes. */
+    public static boolean confirm(String title, String message) {
+        // tinyfd rejects quotes in messages on some platforms (see clean).
+        return tinyfd_messageBox(title, clean(message), "yesno", "question", 0) == 1;   // default: No
+    }
+
+    /** Message with an OK button. */
+    public static void message(String title, String message, boolean error) {
+        tinyfd_messageBox(title, clean(message), "ok", error ? "error" : "info", 1);
+    }
+
+    private static String clean(String message) {
+        return message.replace("\"", "`").replace("'", "`");
+    }
+
     /**
      * Text input dialog.
      */

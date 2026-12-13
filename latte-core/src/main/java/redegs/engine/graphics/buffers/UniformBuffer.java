@@ -18,7 +18,9 @@ public class UniformBuffer {
         glBindBuffer(GL_UNIFORM_BUFFER,0);
 
         index = glGetUniformBlockIndex(shader.getId(), name);
-        glUniformBlockBinding(shader.getId(), index, binding_point);
+        // A shader that doesn't use the block (or whose compiler removed it) has no index for it:
+        // binding GL_INVALID_INDEX is a GL_INVALID_VALUE error.
+        if (index != GL_INVALID_INDEX) glUniformBlockBinding(shader.getId(), index, binding_point);
         glBindBufferBase(GL_UNIFORM_BUFFER, binding_point, id);
     }
 

@@ -36,7 +36,7 @@ public class ModelInspector extends ComponentInspector<Model> {
         if (ImGui.button("Import model ...")) {
             String path = FileDialogs.openFile("Select model", FileDialogs.assetDirectory("meshes"),
                     new String[]{"*.gltf", "*.glb", "*.obj"}, "Model files (gltf, glb, obj)");
-            if (!FileDialogs.cancelled(path)) m.loadAsset(ModelAsset.importFile(path));
+            if (!FileDialogs.cancelled(path)) m.loadAsset(ModelAsset.importFile(redegs.editor.ProjectImport.file(path)));
         }
         if (m.getPath() != null && !m.getPath().isBlank()) {
             ImGui.sameLine();
@@ -71,11 +71,26 @@ public class ModelInspector extends ComponentInspector<Model> {
                     Material material = materials.get(i);
                     if (material == null) continue;
                     ImGui.pushID(mi + "-" + i);
-                    if (ImGui.treeNode("Mesh " + mi + " / " + material.getName())) {
+                    boolean open = ImGui.treeNode("Mesh " + mi + " / " + material.getName()
+                            + (material.getFile() != null ? "  [" + java.nio.file.Path.of(material.getFile()).getFileName() + "]" : "") + "###slot");
+                    Material droppedOnNode = Widgets.acceptMaterialDrop();
+                    if (droppedOnNode != null) materials.set(i, droppedOnNode);
+                    if (open) {
                         Material swapped = Widgets.materialThumbnail(material, true);
+                        Material dropped = Widgets.acceptMaterialDrop();
+                        if (dropped != null) swapped = dropped;
                         if (swapped != null) {
                             materials.set(i, swapped);
                             material = swapped;
+                        }
+                        ImGui.sameLine();
+                        if (material.getFile() == null) {
+                            if (ImGui.smallButton("Save as material file")) saveMaterialFile(m, material);
+                            ImGui.setItemTooltip("Writes this material to a .mat file next to the model and uses the file from now on,\nso it can be edited from the Project panel and shared with other models.");
+                        } else if (ImGui.smallButton("Unlink file")) {
+                            Material copy = redegs.engine.graphics.Material.fromJson(material.saveData(), m.getEntity(), material.getName());
+                            materials.set(i, copy);
+                            material = copy;
                         }
                         Widgets.materialProperties(material);
                         ImGui.treePop();
@@ -84,6 +99,20 @@ public class ModelInspector extends ComponentInspector<Model> {
                 }
             }
             ImGui.treePop();
+        }
+    }
+
+    private static void saveMaterialFile(Model model, Material material) {
+        String path = model.getPath();
+        java.nio.file.Path dir = path != null ? java.nio.file.Path.of(path).getParent().resolve("materials")
+                : redegs.engine.engine.system.project.Project.current() != null
+                        ? redegs.engine.engine.system.project.Project.current().getRoot().resolve("assets/materials")
+                        : java.nio.file.Path.of("materials");
+        try {
+            java.nio.file.Path file = redegs.editor.ProjectFiles.extractMaterial(material, dir);
+            System.out.println("(Editor) Saved material " + material.getName() + " to " + file);
+        } catch (java.io.IOException e) {
+            System.err.println("(Editor) Could not save the material: " + e.getMessage());
         }
     }
 }

@@ -22,6 +22,7 @@ import java.util.List;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED;
 
+@redegs.engine.engine.system.component.UpdateOrder(100)   // after scripts and anything it follows
 @ComponentMeta(name = "Camera", category = "Camera", description = "A scene camera.")
 public class Camera extends Component {
     protected Matrix4f view;
@@ -223,9 +224,10 @@ public class Camera extends Component {
         return this.transform;
     }
 
+    /** World position. Without a parent this is the Transform's own (live) position vector. */
     @LuaExpose
     public Vector3f getPosition() {
-        return this.transform.position;
+        return transform.parent < 0 ? this.transform.position : this.transform.getWorldPosition();
     }
 
     public Matrix3f getNormalMatrix() {
@@ -246,13 +248,13 @@ public class Camera extends Component {
      * incorporate rotation/front/up vectors as well.
      */
     protected void updateViewMatrix() {
+        Vector3f eye = getPosition();
         view.identity();
-        view.translate(
-                -this.transform.position.x,
-                -this.transform.position.y,
-                -this.transform.position.z
-        );
+        view.translate(-eye.x, -eye.y, -eye.z);
     }
+
+    /** Debug frustum lines (editor), created on first use. */
+    private transient Mesh wireframe;
 
     public Mesh toWireframeMesh() {
         Vector3f[] frustumCorners = frustumCorners(this, 10.0f);
@@ -271,12 +273,16 @@ public class Camera extends Component {
                 0,4, 1,5, 2,6, 3,7    // sides
         };
 
-        IntBuffer indices = BufferUtils.createIntBuffer(edgeIndices.length);
-        for (int i : edgeIndices) indices.put(i);
-        indices.flip();
-
-        Mesh mesh = new Mesh(vertices, indices, new ArrayList<>());
-        return mesh;
+        // One frustum mesh per camera, reused: only the corner positions are re-uploaded.
+        if (wireframe == null) {
+            IntBuffer indices = BufferUtils.createIntBuffer(edgeIndices.length);
+            for (int i : edgeIndices) indices.put(i);
+            indices.flip();
+            wireframe = new Mesh(vertices, indices, new ArrayList<>());
+        } else {
+            wireframe.updateVertices(vertices);
+        }
+        return wireframe;
 
 
     }

@@ -1,4 +1,66 @@
 {
+  "formatVersion": 2,
   "name": "Sandbox",
-  "startScene": "scenes/main.json"
+  "version": "0.1.0",
+  "startScene": "scenes/sporza.json",
+  "rendering": {
+    "aoEnabled": true,
+    "aoRadius": 1.0,
+    "aoFalloff": 0.6,
+    "aoIntensity": 1.8,
+    "aoQuality": 2,
+    "aoHalfResolution": false,
+    "aoTemporal": true,
+    "aoTemporalBlend": 0.15,
+    "iblEnabled": true,
+    "iblDiffuse": 1.542,
+    "iblSpecular": 1.0,
+    "frustumCulling": true,
+    "ssaoTemporal": true,
+    "ssaoTemporalBlend": 0.05,
+    "ssaoTemporalJitter": true,
+    "normalMapsEnabled": true,
+    "sunShadowsEnabled": true,
+    "sunShadowDistance": 100.0,
+    "sunShadowCascades": 4,
+    "sunShadowResolution": 4096,
+    "sunShadowSplitLambda": 0.8,
+    "sunShadowCasterReach": 60.0,
+    "sunShadowSoftness": 1.5,
+    "pointShadowsEnabled": true,
+    "pointShadowBias": 0.04,
+    "pointShadowSoftness": 0.017,
+    "tonemapper": "ACES",
+    "exposureEV": -1.98,
+    "autoExposure": false,
+    "autoExposureMinEV": -4.0,
+    "autoExposureMaxEV": 4.0,
+    "autoExposureSpeed": 1.5,
+    "bloomEnabled": true,
+    "bloomIntensity": 0.6,
+    "bloomThreshold": 1.0,
+    "bloomKnee": 0.5,
+    "bloomRadius": 1.0,
+    "fxaaEnabled": true,
+    "fxaaEdgeThreshold": 0.125,
+    "fxaaEdgeThresholdMin": 0.0312,
+    "fxaaSubpixel": 0.75,
+    "pointShadowCached": 4,
+    "sunShadowCached": true
+  },
+  "physics": {
+    "gravity": [
+      0.0,
+      -9.81,
+      0.0
+    ],
+    "fixedUpdateRate": 60
+  },
+  "input": {
+    "actions": {}
+  },
+  "build": {
+    "outputDir": "build",
+    "scenes": []
+  }
 }

@@ -82,11 +82,11 @@ public class BoundingBox extends Component {
         Vector3f min = new Vector3f(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE);
         Vector3f max = new Vector3f(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE);
 
-        for (Vertex v : mesh.getVertices()) {
-            v.Position.rewind();
-            float x = v.Position.get();
-            float y = v.Position.get();
-            float z = v.Position.get();
+        float[] p = mesh.getPositions();
+        for (int i = 0; i + 2 < p.length; i += 3) {
+            float x = p[i];
+            float y = p[i + 1];
+            float z = p[i + 2];
 
             min.x = Math.min(min.x, x);
             min.y = Math.min(min.y, y);
@@ -163,11 +163,20 @@ public class BoundingBox extends Component {
                 0, 4,  1, 5,  2, 6,  3, 7
         };
 
-        IntBuffer indices = BufferUtils.createIntBuffer(edgeIndices.length);
-        for (int i : edgeIndices) indices.put(i);
-        indices.flip();
-
-        this.mesh = new Mesh(vertices, indices, new ArrayList<>());
+        // One mesh per box, reused every frame; the vertices are only re-uploaded when the box changes.
+        if (mesh == null) {
+            IntBuffer indices = BufferUtils.createIntBuffer(edgeIndices.length);
+            for (int i : edgeIndices) indices.put(i);
+            indices.flip();
+            mesh = new Mesh(vertices, indices, new ArrayList<>());
+        } else if (!mn.equals(wireMin) || !mx.equals(wireMax)) {
+            mesh.updateVertices(vertices);
+        }
+        wireMin.set(mn);
+        wireMax.set(mx);
         return mesh;
     }
+
+    /** The box the wireframe mesh was last built for. */
+    private final transient Vector3f wireMin = new Vector3f(), wireMax = new Vector3f();
 }

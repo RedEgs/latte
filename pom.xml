@@ -134,6 +134,34 @@
             </dependency>
             <dependency>
                 <groupId>local.jars</groupId>
+                <artifactId>lwjgl-stb</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-stb-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-stb-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-stb-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-tinyexr</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-tinyexr-3.4.1.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
+                <artifactId>lwjgl-tinyexr-natives-windows</artifactId>
+                <version>3.4.1</version>
+                <scope>system</scope>
+                <systemPath>${jars.dir}/lwjgl-tinyexr-3.4.1-natives-windows.jar</systemPath>
+            </dependency>
+            <dependency>
+                <groupId>local.jars</groupId>
                 <artifactId>lwjgl-tinyfd</artifactId>
                 <version>3.4.1</version>
                 <scope>system</scope>

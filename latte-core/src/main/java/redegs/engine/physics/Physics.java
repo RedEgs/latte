@@ -19,8 +19,11 @@ public final class Physics {
         return world;
     }
 
-    /** Called once per frame by the engine, after scripts and components have updated. */
-    public static void update(Scene scene, float dt) {
+    /**
+     * Once per rendered frame, before the fixed steps: creates the world when play starts (and destroys
+     * it when play stops or the scene changes), and latches input that only lasts one frame.
+     */
+    public static void beginFrame(Scene scene) {
         if (!Engine.isPlaying() || scene == null) {
             shutdown();
             return;
@@ -29,7 +32,22 @@ public final class Physics {
             shutdown();
             world = new PhysicsWorld(scene);
         }
-        world.update(dt);
+        world.latchInput();
+    }
+
+    /** One fixed step (called 0..n times per frame by the engine, after OnFixedUpdate). */
+    public static void step(float dt) {
+        if (world != null) world.update(dt);
+    }
+
+    /**
+     * Once per rendered frame, after the fixed steps: moves physics-driven Transforms between the last
+     * two steps ({@code alpha} in 0..1) so motion stays smooth when the frame rate isn't the step rate.
+     */
+    public static void endFrame(float alpha, int steps) {
+        if (world == null) return;
+        if (steps > 0) world.clearFrameRequests();
+        world.interpolate(alpha);
     }
 
     public static void shutdown() {
@@ -48,8 +66,19 @@ public final class Physics {
         return world == null ? null : world.raycast(origin, direction, maxDistance, ignoreEntity);
     }
 
+    /** Gravity a new physics world starts with (from the project settings). */
+    private static final Vector3f defaultGravity = new Vector3f(0, PhysicsWorld.DEFAULT_GRAVITY, 0);
+
+    public static Vector3f getDefaultGravity() {
+        return new Vector3f(defaultGravity);
+    }
+
+    public static void setDefaultGravity(Vector3f gravity) {
+        defaultGravity.set(gravity);
+    }
+
     public static Vector3f getGravity() {
-        return world == null ? new Vector3f(0, PhysicsWorld.DEFAULT_GRAVITY, 0) : world.getGravity();
+        return world == null ? new Vector3f(defaultGravity) : world.getGravity();
     }
 
     public static void setGravity(Vector3f gravity) {

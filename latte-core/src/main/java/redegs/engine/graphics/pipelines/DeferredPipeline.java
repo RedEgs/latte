@@ -10,15 +10,13 @@ import redegs.engine.graphics.system.render.RenderContext;
 import static org.lwjgl.opengl.GL30C.*;
 
 public class DeferredPipeline extends Pipeline {
-    private static final int SHADOW_MAP_SIZE = 2048;
     /** Resolution of each face of a point light's shadow cubemap. */
     private static final int POINT_SHADOW_MAP_SIZE = 512;
 
     private FrameBuffer gbuffer;
-    private FrameBuffer shadowmap;
     private FrameBuffer output;
-    private FrameBuffer ssao;
-    private FrameBuffer ssaoBlur;
+    private FrameBuffer sceneColor;
+    private FrameBuffer ldrColor;
 
 
     public DeferredPipeline() {
@@ -28,11 +26,14 @@ public class DeferredPipeline extends Pipeline {
     @Override
     protected void buildPasses() {
         NewPass(GeometryPass.class);
-        NewPass(SSAOPass.class);
+        NewPass(GTAOPass.class);
         NewPass(ShadowPass.class);
         NewPass(PointShadowPass.class);
         NewPass(LightingPass.class);
         NewPass(SkyboxPass.class);
+        NewPass(BloomPass.class);         // glow from the HDR scene
+        NewPass(TonemapPass.class);       // exposure + tone mapping: HDR -> displayable
+        NewPass(FXAAPass.class);          // before the editor overlays, so they aren't smoothed
         NewPass(BillboardPass.class);
         NewPass(DebugPass.class);
         NewPass(BoundingBoxPass.class);
@@ -54,25 +55,7 @@ public class DeferredPipeline extends Pipeline {
         gbuffer.validate();
         ctx.gbuffer = gbuffer;
 
-        ssao = new FrameBuffer(width, height);
-        ssao.addColorAttachment(new Texture(width, height, Texture.AttachmentType.COLOR));
-        ssao.completeAttachments();
-        ssao.validate();
-        ctx.ssao = ssao;
 
-        ssaoBlur = new FrameBuffer(width, height);
-        ssaoBlur.addColorAttachment(new Texture(width, height, Texture.AttachmentType.COLOR));
-        ssaoBlur.completeAttachments();
-        ssaoBlur.validate();
-        ctx.ssaoBlur = ssaoBlur;
-
-        if (shadowmap == null) {
-            shadowmap = new FrameBuffer(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
-            shadowmap.setDepthAttachment(new Texture(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, Texture.AttachmentType.DEPTH));
-            shadowmap.completeAttachments();
-            shadowmap.validate();
-            ctx.shadowmap = shadowmap;
-        }
 
         if (ctx.pointShadows == null) {
             // Not tied to the screen size, so it survives resizes like the directional shadow map.
@@ -88,22 +71,37 @@ public class DeferredPipeline extends Pipeline {
             output.validate();
         }
         ctx.output = output;
+
+        // Lighting and skybox draw here, in linear HDR; bloom and tone mapping read it.
+        sceneColor = new FrameBuffer(width, height);
+        sceneColor.addColorAttachment(new Texture(width, height, Texture.AttachmentType.HDR_COLOR));
+        sceneColor.setDepthAttachment(new Texture(width, height, Texture.AttachmentType.DEPTH));
+        sceneColor.completeAttachments();
+        sceneColor.validate();
+        ctx.sceneColor = sceneColor;
+
+        // Tone-mapped image (gamma-encoded 8-bit); FXAA reads it and writes the output.
+        ldrColor = new FrameBuffer(width, height);
+        ldrColor.addColorAttachment(new Texture(width, height, Texture.AttachmentType.LDR_COLOR));
+        ldrColor.completeAttachments();
+        ldrColor.validate();
+        ctx.ldrColor = ldrColor;
     }
 
     @Override
     protected void destroyTargets() {
         if (gbuffer != null) gbuffer.destroyWithAttachments();
         if (output != null) output.destroyWithAttachments();
-        if (ssao != null) ssao.destroyWithAttachments();
-        if (ssaoBlur != null) ssaoBlur.destroyWithAttachments();
+        if (sceneColor != null) sceneColor.destroyWithAttachments();
+        sceneColor = null;
+        getRenderContext().sceneColor = null;
+        if (ldrColor != null) ldrColor.destroyWithAttachments();
+        ldrColor = null;
+        getRenderContext().ldrColor = null;
         gbuffer = null;
         output = null;
-        ssao = null;
-        ssaoBlur = null;
         getRenderContext().gbuffer = null;
         getRenderContext().output = null;
-        getRenderContext().ssao = null;
-        getRenderContext().ssaoBlur = null;
     }
 
     /** GL texture id of the offscreen image, or 0 when rendering to the window. */
